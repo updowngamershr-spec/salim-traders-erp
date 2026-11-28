@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Salim Traders - Rice & Wheat ERP System</title>
-  <!-- Google Fonts: Plus Jakarta Sans for clean modern look -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Salim Traders - Rice & Wheat ERP</title>
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- FontAwesome Icons -->
@@ -22,20 +22,15 @@
             mono: ['"JetBrains Mono"', 'monospace']
           },
           colors: {
-            brand: {
-              50: '#fffbeb',
-              100: '#fef3c7',
-              200: '#fde68a',
-              500: '#f59e0b',
-              600: '#d97706',
-              700: '#b45309',
-              800: '#92400e',
-              900: '#78350f'
-            },
-            grain: {
-              green: '#0f766e',
-              emerald: '#059669',
-              gold: '#eab308'
+            salim: {
+              dark: '#0a0f1d',
+              navy: '#0f172a',
+              card: '#1e293b',
+              blue: '#1e40af',
+              gold: '#d97706',
+              amber: '#f59e0b',
+              orange: '#ea580c',
+              emerald: '#059669'
             }
           }
         }
@@ -44,30 +39,31 @@
   </script>
 
   <style>
-    /* Default comfortable zoom & smooth curves */
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 15px; /* Slightly zoomed baseline font size */
-      background-color: #f8fafc;
-      letter-spacing: -0.01em;
+      background-color: #f1f5f9;
+      letter-spacing: -0.015em;
+      -webkit-tap-highlight-color: transparent;
     }
     .custom-scrollbar::-webkit-scrollbar {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
     }
     .custom-scrollbar::-webkit-scrollbar-thumb {
       background: #cbd5e1;
-      border-radius: 10px;
+      border-radius: 9999px;
     }
     .custom-scrollbar::-webkit-scrollbar-thumb:hover {
       background: #94a3b8;
     }
     .grain-card {
-      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-    .grain-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.12);
+    @media (hover: hover) {
+      .grain-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 16px 30px -10px rgba(15, 23, 42, 0.12);
+      }
     }
     @media print {
       body * {
@@ -86,263 +82,287 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col text-slate-800 antialiased selection:bg-amber-200">
+<body class="min-h-screen flex flex-col text-slate-800 antialiased pb-20 lg:pb-6">
 
-  <!-- TOP BRAND HEADER -->
-  <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-40 border-b-4 border-amber-500">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap justify-between items-center gap-4">
+  <!-- TOP BRAND HEADER (With Real Salim Logo) -->
+  <header class="bg-salim-dark text-white shadow-xl sticky top-0 z-40 border-b-2 border-amber-500/80">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3.5 flex flex-wrap justify-between items-center gap-3">
       
       <!-- Brand Logo & Store Details -->
-      <div class="flex items-center space-x-3.5">
-        <div class="w-13 h-13 rounded-2xl bg-gradient-to-tr from-amber-600 to-amber-400 text-slate-950 flex items-center justify-center text-2xl shadow-md font-black">
-          <i class="fa-solid fa-wheat-awn"></i>
+      <div class="flex items-center space-x-3">
+        <!-- Exact Brand Logo uploaded by user -->
+        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl overflow-hidden bg-black p-0.5 border-2 border-amber-500/50 shadow-lg flex-shrink-0 flex items-center justify-center">
+          <img src="/logo.jpg" alt="Salim Traders Logo" class="w-full h-full object-contain">
         </div>
         <div>
-          <div class="flex items-center gap-2.5">
-            <h1 class="text-2xl font-extrabold tracking-tight text-white flex items-center gap-2">
+          <div class="flex items-center gap-2">
+            <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white flex items-center gap-1.5">
               SALIM TRADERS
-              <span class="text-[11px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-full border border-emerald-500/40">Live ERP</span>
             </h1>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-500/30">ERP Live</span>
           </div>
-          <p class="text-xs text-slate-300 font-medium">Wholesale & Retail Rice & Wheat Commodities • Gate 14, Main Mandi</p>
+          <p class="text-[11px] sm:text-xs text-slate-300 font-medium line-clamp-1">Rice & Wheat Commodities • Gate 14, Main Grain Market</p>
         </div>
       </div>
 
-      <!-- Quick Metrics Ribbon (Comfortable Font Sizing) -->
-      <div class="flex items-center space-x-4 sm:space-x-7 text-sm">
-        <div class="hidden md:flex flex-col text-right">
-          <span class="text-xs text-slate-400 font-medium">Today's Sales Revenue</span>
-          <span class="text-emerald-400 font-black text-xl" id="headerTodaySales">₹0</span>
+      <!-- Quick Metrics Ribbon (Desktop) -->
+      <div class="hidden md:flex items-center space-x-5 text-sm">
+        <div class="flex flex-col text-right">
+          <span class="text-[11px] text-slate-400 font-medium">Today's Sales</span>
+          <span class="text-emerald-400 font-black text-lg" id="headerTodaySales">₹0</span>
         </div>
 
-        <div class="hidden md:flex flex-col text-right border-l border-slate-700/80 pl-5">
-          <span class="text-xs text-slate-400 font-medium">Market Credit Due</span>
-          <span class="text-rose-400 font-black text-xl" id="headerTotalUdhar">₹0</span>
+        <div class="flex flex-col text-right border-l border-slate-700/80 pl-4">
+          <span class="text-[11px] text-slate-400 font-medium">Market Credit Due</span>
+          <span class="text-rose-400 font-black text-lg" id="headerTotalUdhar">₹0</span>
         </div>
 
-        <div class="flex items-center gap-2.5 bg-slate-800 px-3.5 py-2 rounded-2xl border border-slate-700 shadow-inner">
-          <i class="fa-regular fa-clock text-amber-400 text-base"></i>
+        <div class="flex items-center gap-2 bg-slate-800/90 px-3.5 py-1.5 rounded-2xl border border-slate-700 shadow-inner">
+          <i class="fa-regular fa-clock text-amber-400 text-xs"></i>
           <span class="text-xs font-semibold text-slate-200" id="liveClock">Loading...</span>
+        </div>
+      </div>
+
+      <!-- Mobile Quick Badge (Cash / Dues) -->
+      <div class="flex md:hidden items-center gap-2 text-xs">
+        <div class="bg-slate-800/90 px-2.5 py-1 rounded-xl border border-slate-700 text-right">
+          <span class="text-[10px] text-slate-400 block">Sales</span>
+          <strong class="text-emerald-400 font-black" id="mobileHeaderSales">₹0</strong>
+        </div>
+        <div class="bg-slate-800/90 px-2.5 py-1 rounded-xl border border-slate-700 text-right">
+          <span class="text-[10px] text-slate-400 block">Dues</span>
+          <strong class="text-rose-400 font-black" id="mobileHeaderUdhar">₹0</strong>
         </div>
       </div>
 
     </div>
 
-    <!-- MODERN NAVIGATION TABS -->
-    <nav class="bg-slate-950/80 px-4 sm:px-6 border-t border-slate-800/80 backdrop-blur">
-      <div class="max-w-7xl mx-auto flex space-x-2 sm:space-x-3 overflow-x-auto py-2 custom-scrollbar">
-        <button onclick="switchTab('pos')" id="tab-pos" class="tab-btn px-5 py-2.5 rounded-2xl font-bold text-sm flex items-center gap-2.5 bg-amber-500 text-slate-950 transition-all shadow-md">
-          <i class="fa-solid fa-cash-register text-base"></i>
-          <span>POS Billing Counter</span>
+    <!-- TOUCH-FRIENDLY NAVIGATION TABS -->
+    <nav class="bg-slate-950 px-2 sm:px-6 border-t border-slate-800/80">
+      <div class="max-w-7xl mx-auto flex space-x-1.5 sm:space-x-2 overflow-x-auto py-2 custom-scrollbar">
+        <button onclick="switchTab('pos')" id="tab-pos" class="tab-btn px-4 sm:px-5 py-2 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-2 bg-amber-500 text-slate-950 transition-all shadow whitespace-nowrap flex-shrink-0">
+          <i class="fa-solid fa-cash-register"></i>
+          <span>Billing Counter (POS)</span>
         </button>
 
-        <button onclick="switchTab('inventory')" id="tab-inventory" class="tab-btn px-5 py-2.5 rounded-2xl font-semibold text-sm flex items-center gap-2.5 text-slate-300 hover:text-white hover:bg-slate-800/80 transition-all">
-          <i class="fa-solid fa-boxes-stacked text-base"></i>
-          <span>Godown & Stock (Bags + Kg)</span>
-          <span id="lowStockBadge" class="hidden text-xs bg-rose-600 text-white font-black px-2 py-0.5 rounded-full">0 Low</span>
+        <button onclick="switchTab('inventory')" id="tab-inventory" class="tab-btn px-4 sm:px-5 py-2 rounded-2xl font-semibold text-xs sm:text-sm flex items-center gap-2 text-slate-300 hover:text-white hover:bg-slate-800 transition-all whitespace-nowrap flex-shrink-0">
+          <i class="fa-solid fa-boxes-stacked"></i>
+          <span>Godown & Stock</span>
+          <span id="lowStockBadge" class="hidden text-[10px] bg-rose-600 text-white font-black px-1.5 py-0.5 rounded-full">0 Low</span>
         </button>
 
-        <button onclick="switchTab('khata')" id="tab-khata" class="tab-btn px-5 py-2.5 rounded-2xl font-semibold text-sm flex items-center gap-2.5 text-slate-300 hover:text-white hover:bg-slate-800/80 transition-all">
-          <i class="fa-solid fa-book-bookmark text-base"></i>
-          <span>Customer Credit Ledger (Khata)</span>
+        <button onclick="switchTab('khata')" id="tab-khata" class="tab-btn px-4 sm:px-5 py-2 rounded-2xl font-semibold text-xs sm:text-sm flex items-center gap-2 text-slate-300 hover:text-white hover:bg-slate-800 transition-all whitespace-nowrap flex-shrink-0">
+          <i class="fa-solid fa-book-bookmark"></i>
+          <span>Credit Ledger (Khata)</span>
         </button>
 
-        <button onclick="switchTab('inward')" id="tab-inward" class="tab-btn px-5 py-2.5 rounded-2xl font-semibold text-sm flex items-center gap-2.5 text-slate-300 hover:text-white hover:bg-slate-800/80 transition-all">
-          <i class="fa-solid fa-truck-ramp-box text-base"></i>
-          <span>Mandi Stock Inward</span>
+        <button onclick="switchTab('inward')" id="tab-inward" class="tab-btn px-4 sm:px-5 py-2 rounded-2xl font-semibold text-xs sm:text-sm flex items-center gap-2 text-slate-300 hover:text-white hover:bg-slate-800 transition-all whitespace-nowrap flex-shrink-0">
+          <i class="fa-solid fa-truck-ramp-box"></i>
+          <span>Mandi Inward</span>
         </button>
 
-        <button onclick="switchTab('history')" id="tab-history" class="tab-btn px-5 py-2.5 rounded-2xl font-semibold text-sm flex items-center gap-2.5 text-slate-300 hover:text-white hover:bg-slate-800/80 transition-all">
-          <i class="fa-solid fa-file-invoice text-base"></i>
-          <span>Invoices & History</span>
+        <button onclick="switchTab('history')" id="tab-history" class="tab-btn px-4 sm:px-5 py-2 rounded-2xl font-semibold text-xs sm:text-sm flex items-center gap-2 text-slate-300 hover:text-white hover:bg-slate-800 transition-all whitespace-nowrap flex-shrink-0">
+          <i class="fa-solid fa-file-invoice"></i>
+          <span>Invoices</span>
         </button>
       </div>
     </nav>
   </header>
 
-  <!-- MAIN VIEWPORT CONTAINER -->
-  <main class="max-w-7xl w-full mx-auto p-4 sm:p-6 flex-grow">
+  <!-- MAIN APP WRAPPER -->
+  <main class="max-w-7xl w-full mx-auto p-3 sm:p-5 flex-grow">
 
     <!-- ============================================== -->
-    <!-- 1. POS BILLING TAB (ZOOMED & ROUNDED)          -->
+    <!-- 1. POS BILLING TAB (FULLY RESPONSIVE)          -->
     <!-- ============================================== -->
-    <div id="view-pos" class="tab-content grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div id="view-pos" class="tab-content flex flex-col space-y-4">
       
-      <!-- LEFT SECTION: Scale & Products Catalog (7 Columns) -->
-      <div class="lg:col-span-7 flex flex-col space-y-5">
-        
-        <!-- Live Weighing Scale Card -->
-        <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white p-5 rounded-3xl border-2 border-emerald-500/60 shadow-xl flex flex-wrap items-center justify-between gap-4">
-          <div class="flex items-center gap-4">
-            <div class="w-14 h-14 rounded-2xl bg-emerald-950 text-emerald-400 flex items-center justify-center text-2xl border border-emerald-500/40 shadow-inner">
-              <i class="fa-solid fa-scale-balanced"></i>
-            </div>
-            <div>
-              <div class="text-xs font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
-                Digital Electronic Scale
-              </div>
-              <div class="text-3xl font-black font-mono tracking-wider text-white mt-0.5" id="scaleDisplay">
-                0.000 <span class="text-base font-normal text-slate-400">Kg</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Scale Presets -->
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-xs text-slate-400 font-semibold mr-1">Quick Weight:</span>
-            <button onclick="setScaleWeight(1.0)" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-xl text-xs font-bold text-slate-200 transition">1 Kg</button>
-            <button onclick="setScaleWeight(2.0)" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-xl text-xs font-bold text-slate-200 transition">2 Kg</button>
-            <button onclick="setScaleWeight(5.0)" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-xl text-xs font-bold text-slate-200 transition">5 Kg</button>
-            <button onclick="setScaleWeight(10.0)" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-xl text-xs font-bold text-slate-200 transition">10 Kg</button>
-            <button onclick="setScaleWeight(25.0)" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-xl text-xs font-bold text-slate-200 transition">25 Kg</button>
-            <button onclick="setScaleWeight(50.0)" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-xl text-xs font-bold text-slate-200 transition">50 Kg</button>
-            <button onclick="resetScale()" class="px-3 py-1.5 bg-rose-900/70 hover:bg-rose-800 text-rose-200 rounded-xl text-xs font-bold transition ml-1">
-              <i class="fa-solid fa-rotate-left"></i> Zero
-            </button>
-          </div>
-        </div>
-
-        <!-- Filter Bar & Search -->
-        <div class="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center space-x-2">
-            <button onclick="filterCategory('all')" id="btn-cat-all" class="cat-filter-btn px-4 py-2 rounded-2xl text-xs font-extrabold bg-amber-500 text-slate-950 transition shadow-sm">
-              All Commodities
-            </button>
-            <button onclick="filterCategory('rice')" id="btn-cat-rice" class="cat-filter-btn px-4 py-2 rounded-2xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-              🌾 Rice Varieties
-            </button>
-            <button onclick="filterCategory('wheat')" id="btn-cat-wheat" class="cat-filter-btn px-4 py-2 rounded-2xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-              🌱 Wheat Varieties
-            </button>
-          </div>
-
-          <div class="relative flex-grow sm:flex-grow-0 sm:w-72">
-            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
-            <input type="text" id="itemSearchInput" oninput="renderItemsGrid()" placeholder="Search Basmati, Sharbati..." class="w-full pl-10 pr-4 py-2 rounded-2xl border border-slate-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
-          </div>
-        </div>
-
-        <!-- Items Grid with Real Photos & Rounded Cards -->
-        <div id="itemsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[640px] overflow-y-auto pr-1.5 custom-scrollbar">
-          <!-- Populated by JS -->
-        </div>
-
+      <!-- Mobile POS Sub-Navigation: Switch between [Products] and [Cart & Bill] on small screens -->
+      <div class="flex lg:hidden bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm">
+        <button onclick="switchMobilePosView('catalog')" id="mob-btn-catalog" class="flex-1 py-2 rounded-xl text-xs font-bold text-center bg-slate-900 text-white transition shadow-sm">
+          🌾 Products Catalog (<span id="mobProdCount">9</span>)
+        </button>
+        <button onclick="switchMobilePosView('cart')" id="mob-btn-cart" class="flex-1 py-2 rounded-xl text-xs font-bold text-center text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5">
+          🛒 Current Bill (<span id="mobCartCount">0</span>)
+        </button>
       </div>
 
-      <!-- RIGHT SECTION: Cart & POS Checkout (5 Columns) -->
-      <div class="lg:col-span-5 flex flex-col space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         
-        <div class="bg-white rounded-3xl border border-slate-200 shadow-md flex flex-col h-full overflow-hidden">
+        <!-- LEFT: Products & Scale (7 cols on lg, toggleable on mobile) -->
+        <div id="posCatalogCol" class="lg:col-span-7 flex flex-col space-y-4">
           
-          <!-- Cart Header -->
-          <div class="p-4 bg-slate-900 text-white flex justify-between items-center">
-            <div class="flex items-center gap-2.5">
-              <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
-                <i class="fa-solid fa-cart-shopping text-sm"></i>
+          <!-- Live Weighing Scale Card -->
+          <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white p-4 rounded-3xl border-2 border-emerald-500/60 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-950 text-emerald-400 flex items-center justify-center text-xl border border-emerald-500/40 shadow-inner flex-shrink-0">
+                <i class="fa-solid fa-scale-balanced"></i>
               </div>
-              <h2 class="font-extrabold text-base">Current Invoice / Bill</h2>
+              <div>
+                <div class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                  Digital Scale
+                </div>
+                <div class="text-2xl sm:text-3xl font-black font-mono tracking-wider text-white" id="scaleDisplay">
+                  0.000 <span class="text-sm font-normal text-slate-400">Kg</span>
+                </div>
+              </div>
             </div>
-            <button onclick="clearCart()" class="text-xs text-rose-300 hover:text-rose-100 font-semibold flex items-center gap-1.5 transition">
-              <i class="fa-solid fa-trash-can"></i> Clear
-            </button>
-          </div>
 
-          <!-- Customer Selection Box -->
-          <div class="p-4 bg-amber-50/60 border-b border-amber-100/80 space-y-2">
-            <div class="flex justify-between items-center">
-              <label class="text-xs font-bold text-slate-700 uppercase tracking-wide">Customer Account:</label>
-              <button onclick="openModal('addCustomerModal')" class="text-xs text-amber-800 hover:text-amber-950 font-bold flex items-center gap-1">
-                <i class="fa-solid fa-user-plus"></i> New Customer
+            <!-- Quick Weight Presets (Clean Wrap for Mobile) -->
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button onclick="setScaleWeight(1.0)" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 rounded-xl text-xs font-bold text-slate-200">1 Kg</button>
+              <button onclick="setScaleWeight(2.0)" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 rounded-xl text-xs font-bold text-slate-200">2 Kg</button>
+              <button onclick="setScaleWeight(5.0)" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 rounded-xl text-xs font-bold text-slate-200">5 Kg</button>
+              <button onclick="setScaleWeight(10.0)" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 rounded-xl text-xs font-bold text-slate-200">10 Kg</button>
+              <button onclick="setScaleWeight(25.0)" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 rounded-xl text-xs font-bold text-slate-200">25 Kg</button>
+              <button onclick="setScaleWeight(50.0)" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 rounded-xl text-xs font-bold text-slate-200">50 Kg</button>
+              <button onclick="resetScale()" class="px-2.5 py-1 bg-rose-900/70 hover:bg-rose-800 text-rose-200 rounded-xl text-xs font-bold ml-1">
+                <i class="fa-solid fa-rotate-left"></i> Zero
               </button>
             </div>
-            
-            <select id="cartCustomerSelect" onchange="onCustomerChange()" class="w-full text-xs font-semibold py-2 px-3 rounded-2xl border border-slate-300 bg-white shadow-sm focus:ring-2 focus:ring-amber-500">
-              <!-- Populated by JS -->
-            </select>
+          </div>
 
-            <div id="customerInfoBar" class="hidden text-xs text-slate-600 flex justify-between items-center bg-white p-2.5 rounded-2xl border border-amber-200 shadow-sm">
-              <span>Phone: <strong id="custPhoneText" class="text-slate-800 font-bold">-</strong></span>
-              <span class="text-rose-600 font-bold">Credit Due: <strong id="custDueText">₹0</strong></span>
+          <!-- Commodity Filter & Search Bar -->
+          <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center space-x-1.5 overflow-x-auto pb-1 sm:pb-0 custom-scrollbar">
+              <button onclick="filterCategory('all')" id="btn-cat-all" class="cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 transition whitespace-nowrap shadow-sm">
+                All
+              </button>
+              <button onclick="filterCategory('rice')" id="btn-cat-rice" class="cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition whitespace-nowrap">
+                🌾 Rice
+              </button>
+              <button onclick="filterCategory('wheat')" id="btn-cat-wheat" class="cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition whitespace-nowrap">
+                🌱 Wheat
+              </button>
+            </div>
+
+            <div class="relative w-full sm:w-60">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+              <input type="text" id="itemSearchInput" oninput="renderItemsGrid()" placeholder="Search variety..." class="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs font-medium focus:ring-2 focus:ring-amber-500">
             </div>
           </div>
 
-          <!-- Cart Items Container -->
-          <div class="p-4 flex-grow overflow-y-auto max-h-[320px] custom-scrollbar">
-            <div id="cartEmptyState" class="py-14 text-center text-slate-400">
-              <div class="w-16 h-16 mx-auto rounded-3xl bg-slate-100 flex items-center justify-center text-3xl mb-3 text-slate-300">
-                <i class="fa-solid fa-basket-shopping"></i>
-              </div>
-              <p class="text-sm font-bold text-slate-500">Cart is empty</p>
-              <p class="text-xs text-slate-400 mt-1">Select rice or wheat from catalog to start billing</p>
-            </div>
-
-            <div id="cartItemsList" class="space-y-3">
-              <!-- Cart Items Rendered Here -->
-            </div>
+          <!-- Product Cards Grid (Fully Responsive with Clear Photos) -->
+          <div id="itemsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-h-[680px] overflow-y-auto pr-1 custom-scrollbar">
+            <!-- Rendered by JS -->
           </div>
 
-          <!-- Checkout & Calculation Footer -->
-          <div class="p-5 border-t border-slate-200 bg-slate-50/80 rounded-b-3xl space-y-4">
+        </div>
+
+        <!-- RIGHT: Current Billing Cart (5 cols on lg, toggleable on mobile) -->
+        <div id="posCartCol" class="hidden lg:flex lg:col-span-5 flex-col space-y-4">
+          
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-md flex flex-col h-full overflow-hidden">
             
-            <!-- Price Summary -->
-            <div class="space-y-2 text-xs text-slate-600">
-              <div class="flex justify-between font-semibold">
-                <span>Subtotal:</span>
-                <span class="text-slate-900 font-bold text-sm" id="billSubtotal">₹0</span>
+            <!-- Cart Header -->
+            <div class="p-3.5 bg-slate-900 text-white flex justify-between items-center">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
+                  <i class="fa-solid fa-cart-shopping text-sm"></i>
+                </div>
+                <h2 class="font-extrabold text-sm sm:text-base">Current Invoice / Bill</h2>
               </div>
+              <button onclick="clearCart()" class="text-xs text-rose-300 hover:text-rose-100 font-semibold flex items-center gap-1 transition">
+                <i class="fa-solid fa-trash-can"></i> Clear
+              </button>
+            </div>
+
+            <!-- Customer Selection Box -->
+            <div class="p-3 bg-amber-50/70 border-b border-amber-100 space-y-1.5">
               <div class="flex justify-between items-center">
-                <span class="font-semibold">Discount / Rebate (₹):</span>
-                <input type="number" id="billDiscount" value="0" min="0" oninput="calculateBillTotal()" class="w-24 text-right px-2.5 py-1 border border-slate-300 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <label class="text-[11px] font-bold text-slate-700 uppercase tracking-wide">Customer Account:</label>
+                <button onclick="openModal('addCustomerModal')" class="text-xs text-amber-800 hover:text-amber-950 font-bold flex items-center gap-1">
+                  <i class="fa-solid fa-user-plus"></i> + Add New
+                </button>
               </div>
-              <div class="flex justify-between text-base font-extrabold text-slate-900 border-t border-slate-200 pt-2">
-                <span>Net Total Payable:</span>
-                <span class="text-xl text-emerald-700 font-black" id="billNetTotal">₹0</span>
-              </div>
-            </div>
+              
+              <select id="cartCustomerSelect" onchange="onCustomerChange()" class="w-full text-xs font-semibold py-2 px-3 rounded-xl border border-slate-300 bg-white shadow-sm focus:ring-2 focus:ring-amber-500">
+                <!-- Populated by JS -->
+              </select>
 
-            <!-- Payment Mode Selector -->
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-2 uppercase tracking-wide">Payment Mode:</label>
-              <div class="grid grid-cols-4 gap-2 text-xs">
-                <button type="button" onclick="setPaymentMode('cash')" id="btn-pay-cash" class="pay-mode-btn py-2 rounded-xl font-bold border border-emerald-600 bg-emerald-600 text-white text-center shadow-sm transition">
-                  💵 Cash
-                </button>
-                <button type="button" onclick="setPaymentMode('upi')" id="btn-pay-upi" class="pay-mode-btn py-2 rounded-xl font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 text-center transition">
-                  📱 UPI / QR
-                </button>
-                <button type="button" onclick="setPaymentMode('udhar')" id="btn-pay-udhar" class="pay-mode-btn py-2 rounded-xl font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 text-center transition">
-                  📝 Credit
-                </button>
-                <button type="button" onclick="setPaymentMode('split')" id="btn-pay-split" class="pay-mode-btn py-2 rounded-xl font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 text-center transition">
-                  🔀 Split
-                </button>
+              <div id="customerInfoBar" class="hidden text-xs text-slate-600 flex justify-between items-center bg-white p-2 rounded-xl border border-amber-200">
+                <span>Phone: <strong id="custPhoneText" class="text-slate-800">-</strong></span>
+                <span class="text-rose-600 font-bold">Credit Due: <strong id="custDueText">₹0</strong></span>
               </div>
             </div>
 
-            <!-- Payment Amount Box -->
-            <div id="paidAmountBox" class="flex items-center justify-between text-xs bg-white p-3 rounded-2xl border border-slate-200 shadow-sm">
-              <span class="font-bold text-slate-700" id="paidAmountLabel">Cash Received:</span>
-              <div class="flex items-center gap-1.5">
-                <span class="font-bold text-slate-500">₹</span>
-                <input type="number" id="billPaidAmount" value="0" min="0" oninput="calculateBillDue()" class="w-28 text-right px-3 py-1.5 border border-slate-300 rounded-xl font-extrabold text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <!-- Cart Items Container -->
+            <div class="p-3 flex-grow overflow-y-auto max-h-[290px] custom-scrollbar">
+              <div id="cartEmptyState" class="py-12 text-center text-slate-400">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 flex items-center justify-center text-2xl mb-2 text-slate-300">
+                  <i class="fa-solid fa-basket-shopping"></i>
+                </div>
+                <p class="text-xs font-bold text-slate-500">No items in bill</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">Click 'Full Bag' or 'Loose' on any variety to add</p>
+              </div>
+
+              <div id="cartItemsList" class="space-y-2.5">
+                <!-- Cart Items Rendered Here -->
               </div>
             </div>
 
-            <!-- Due Balance Alert Box -->
-            <div id="dueAmountBox" class="hidden text-xs flex justify-between items-center bg-rose-50 p-3 rounded-2xl border border-rose-200 text-rose-800">
-              <span class="font-bold">Remaining Credit Due:</span>
-              <span class="font-black text-base text-rose-700" id="billDueTotal">₹0</span>
+            <!-- Checkout & Payment Calculation Footer -->
+            <div class="p-4 border-t border-slate-200 bg-slate-50/90 rounded-b-3xl space-y-3">
+              
+              <div class="space-y-1.5 text-xs text-slate-600">
+                <div class="flex justify-between font-semibold">
+                  <span>Subtotal:</span>
+                  <span class="text-slate-900 font-bold text-sm" id="billSubtotal">₹0</span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span class="font-semibold">Discount (₹):</span>
+                  <input type="number" id="billDiscount" value="0" min="0" oninput="calculateBillTotal()" class="w-20 text-right px-2 py-0.5 border border-slate-300 rounded-xl text-xs font-bold text-slate-800 focus:ring-2 focus:ring-amber-500">
+                </div>
+                <div class="flex justify-between text-base font-extrabold text-slate-900 border-t border-slate-200 pt-1.5">
+                  <span>Net Payable:</span>
+                  <span class="text-xl text-emerald-700 font-black" id="billNetTotal">₹0</span>
+                </div>
+              </div>
+
+              <!-- Payment Mode Selector -->
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Payment Mode:</label>
+                <div class="grid grid-cols-4 gap-1.5 text-xs">
+                  <button type="button" onclick="setPaymentMode('cash')" id="btn-pay-cash" class="pay-mode-btn py-1.5 rounded-xl font-bold border border-emerald-600 bg-emerald-600 text-white text-center shadow-sm transition">
+                    💵 Cash
+                  </button>
+                  <button type="button" onclick="setPaymentMode('upi')" id="btn-pay-upi" class="pay-mode-btn py-1.5 rounded-xl font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 text-center transition">
+                    📱 UPI
+                  </button>
+                  <button type="button" onclick="setPaymentMode('udhar')" id="btn-pay-udhar" class="pay-mode-btn py-1.5 rounded-xl font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 text-center transition">
+                    📝 Credit
+                  </button>
+                  <button type="button" onclick="setPaymentMode('split')" id="btn-pay-split" class="pay-mode-btn py-1.5 rounded-xl font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 text-center transition">
+                    🔀 Split
+                  </button>
+                </div>
+              </div>
+
+              <!-- Received Amount Box -->
+              <div id="paidAmountBox" class="flex items-center justify-between text-xs bg-white p-2.5 rounded-2xl border border-slate-200">
+                <span class="font-bold text-slate-700" id="paidAmountLabel">Cash Received:</span>
+                <div class="flex items-center gap-1">
+                  <span class="font-bold text-slate-500">₹</span>
+                  <input type="number" id="billPaidAmount" value="0" min="0" oninput="calculateBillDue()" class="w-24 text-right px-2.5 py-1 border border-slate-300 rounded-xl font-extrabold text-slate-900 text-sm focus:ring-2 focus:ring-emerald-500">
+                </div>
+              </div>
+
+              <!-- Due Credit Alert -->
+              <div id="dueAmountBox" class="hidden text-xs flex justify-between items-center bg-rose-50 p-2.5 rounded-2xl border border-rose-200 text-rose-800">
+                <span class="font-bold">Remaining Credit Due:</span>
+                <span class="font-black text-sm text-rose-700" id="billDueTotal">₹0</span>
+              </div>
+
+              <input type="text" id="billNotes" placeholder="Delivery notes / Vehicle No..." class="w-full text-xs px-3 py-1.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-500">
+
+              <!-- Submit Button -->
+              <button onclick="submitBill()" id="btnSubmitBill" class="w-full py-3 bg-gradient-to-r from-emerald-700 to-emerald-600 hover:from-emerald-800 hover:to-emerald-700 text-white font-extrabold rounded-2xl shadow-md transition flex items-center justify-center gap-2 text-xs sm:text-sm">
+                <i class="fa-solid fa-circle-check text-sm"></i>
+                <span>Complete Sale & Print Bill</span>
+              </button>
+
             </div>
-
-            <!-- Optional Remarks -->
-            <input type="text" id="billNotes" placeholder="Delivery notes / Vehicle No. / Remarks..." class="w-full text-xs px-3.5 py-2 border border-slate-300 rounded-2xl focus:outline-none focus:ring-2 focus:ring-amber-500">
-
-            <!-- Submit Checkout Button -->
-            <button onclick="submitBill()" id="btnSubmitBill" class="w-full py-3.5 bg-gradient-to-r from-emerald-700 to-emerald-600 hover:from-emerald-800 hover:to-emerald-700 text-white font-extrabold rounded-2xl shadow-lg transition-all flex items-center justify-center gap-2 text-sm">
-              <i class="fa-solid fa-circle-check text-base"></i>
-              <span>Complete Sale & Generate Bill</span>
-            </button>
 
           </div>
 
@@ -355,43 +375,42 @@
     <!-- ============================================== -->
     <!-- 2. INVENTORY & DUAL-UNIT STOCK TAB             -->
     <!-- ============================================== -->
-    <div id="view-inventory" class="tab-content hidden flex-col space-y-6">
+    <div id="view-inventory" class="tab-content hidden flex-col space-y-4">
       
-      <!-- Top Action Ribbon -->
-      <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm flex flex-wrap justify-between items-center gap-4">
+      <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-sm flex flex-wrap justify-between items-center gap-3">
         <div>
-          <h2 class="text-xl font-black text-slate-900 flex items-center gap-2.5">
+          <h2 class="text-lg sm:text-xl font-black text-slate-900 flex items-center gap-2">
             <i class="fa-solid fa-boxes-stacked text-amber-600"></i>
-            Dual-Unit Inventory & Warehouse Registry
+            Dual-Unit Warehouse & Counter Inventory
           </h2>
-          <p class="text-xs text-slate-500 font-medium mt-0.5">Track sealed bags in godown and loose weight on store counter simultaneously</p>
+          <p class="text-xs text-slate-500 font-medium">Bags in warehouse vs loose weight on counter</p>
         </div>
 
-        <div class="flex items-center gap-3 flex-wrap">
-          <button onclick="openModal('addItemModal')" class="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-2xl text-xs font-extrabold flex items-center gap-2 shadow-sm transition">
-            <i class="fa-solid fa-plus"></i> Add New Variety
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="openModal('addItemModal')" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-2xl text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition">
+            <i class="fa-solid fa-plus"></i> Add Variety
           </button>
-          <button onclick="openModal('wastageModal')" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white rounded-2xl text-xs font-bold flex items-center gap-2 shadow-sm transition">
-            <i class="fa-solid fa-feather"></i> Record Moisture / Spillage Loss
+          <button onclick="openModal('wastageModal')" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-2xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+            <i class="fa-solid fa-feather"></i> Record Moisture Loss
           </button>
         </div>
       </div>
 
-      <!-- Main Inventory Table -->
+      <!-- Inventory Table (Responsive) -->
       <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
+          <table class="w-full text-left border-collapse text-xs min-w-[700px]">
             <thead>
               <tr class="bg-slate-900 text-white uppercase text-[11px] tracking-wider font-bold">
-                <th class="py-4 px-5">Variety & Product Details</th>
-                <th class="py-4 px-3">Category</th>
-                <th class="py-4 px-3">Packing Size</th>
-                <th class="py-4 px-4 bg-emerald-950 text-emerald-300">Godown Stock (Bags)</th>
-                <th class="py-4 px-4 bg-amber-950 text-amber-300">Counter Loose (Kg)</th>
-                <th class="py-4 px-3">Total Stock (Kg)</th>
-                <th class="py-4 px-3">Wholesale Rate</th>
-                <th class="py-4 px-3">Retail Rate</th>
-                <th class="py-4 px-5 text-center">Quick Action</th>
+                <th class="py-3 px-4">Variety & Image</th>
+                <th class="py-3 px-3">Type</th>
+                <th class="py-3 px-3">Bag Size</th>
+                <th class="py-3 px-4 bg-emerald-950 text-emerald-300">Warehouse (Bags)</th>
+                <th class="py-3 px-4 bg-amber-950 text-amber-300">Loose (Kg)</th>
+                <th class="py-3 px-3">Total (Kg)</th>
+                <th class="py-3 px-3">Wholesale Rate</th>
+                <th class="py-3 px-3">Retail Rate</th>
+                <th class="py-3 px-4 text-center">Action</th>
               </tr>
             </thead>
             <tbody id="inventoryTableBody" class="divide-y divide-slate-100 font-medium text-slate-700">
@@ -401,31 +420,27 @@
         </div>
       </div>
 
-      <!-- History of Operations (2 Columns) -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-        
-        <!-- Unpack Logs -->
-        <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-3">
-          <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+      <!-- Activity Logs (2 Cols) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-sm space-y-2">
+          <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
             <i class="fa-solid fa-box-open text-amber-600"></i>
-            Recent Bag Unpacking Activity (Bags to Loose)
+            Recent Bag Unpacking (Bags to Loose)
           </h3>
-          <div id="unpackLogsList" class="space-y-2 text-xs max-h-52 overflow-y-auto custom-scrollbar">
+          <div id="unpackLogsList" class="space-y-2 text-xs max-h-48 overflow-y-auto custom-scrollbar">
             <!-- Populated by JS -->
           </div>
         </div>
 
-        <!-- Wastage Logs -->
-        <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-3">
-          <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+        <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-sm space-y-2">
+          <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
             <i class="fa-solid fa-cloud-rain text-cyan-600"></i>
-            Moisture & Weight Shrinkage Adjustments
+            Moisture & Natural Weight Loss Adjustments
           </h3>
-          <div id="wastageLogsList" class="space-y-2 text-xs max-h-52 overflow-y-auto custom-scrollbar">
+          <div id="wastageLogsList" class="space-y-2 text-xs max-h-48 overflow-y-auto custom-scrollbar">
             <!-- Populated by JS -->
           </div>
         </div>
-
       </div>
 
     </div>
@@ -433,84 +448,82 @@
     <!-- ============================================== -->
     <!-- 3. CUSTOMER CREDIT / KHATA TAB                 -->
     <!-- ============================================== -->
-    <div id="view-khata" class="tab-content hidden flex-col space-y-6">
+    <div id="view-khata" class="tab-content hidden flex-col space-y-4">
       
-      <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm flex flex-wrap justify-between items-center gap-4">
+      <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-sm flex flex-wrap justify-between items-center gap-3">
         <div>
-          <h2 class="text-xl font-black text-slate-900 flex items-center gap-2.5">
+          <h2 class="text-lg sm:text-xl font-black text-slate-900 flex items-center gap-2">
             <i class="fa-solid fa-book-bookmark text-rose-600"></i>
-            Customer Credit Ledger (Khata & Accounts)
+            Customer Credit Ledger (Khata)
           </h2>
-          <p class="text-xs text-slate-500 font-medium mt-0.5">Manage credit balances, view passbook transactions & send WhatsApp reminders</p>
+          <p class="text-xs text-slate-500 font-medium">Hotel & regular customer passbooks, dues & WhatsApp reminders</p>
         </div>
-        <button onclick="openModal('addCustomerModal')" class="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-2xl text-xs font-extrabold flex items-center gap-2 shadow-sm transition">
+        <button onclick="openModal('addCustomerModal')" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-2xl text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition">
           <i class="fa-solid fa-user-plus"></i> Open New Account
         </button>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         
         <!-- Customers List (5 Cols) -->
-        <div class="lg:col-span-5 bg-white p-4 rounded-3xl border border-slate-200 shadow-sm flex flex-col space-y-3">
+        <div class="lg:col-span-5 bg-white p-3.5 rounded-3xl border border-slate-200 shadow-sm flex flex-col space-y-2.5">
           <div class="relative">
-            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
-            <input type="text" id="customerSearchInput" oninput="renderCustomerList()" placeholder="Search customer or phone..." class="w-full pl-10 pr-3 py-2 rounded-2xl border border-slate-200 text-xs font-medium focus:ring-2 focus:ring-amber-500">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+            <input type="text" id="customerSearchInput" oninput="renderCustomerList()" placeholder="Search customer or phone..." class="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs font-medium focus:ring-2 focus:ring-amber-500">
           </div>
 
-          <div id="customerCardsContainer" class="space-y-2.5 overflow-y-auto max-h-[580px] pr-1.5 custom-scrollbar">
+          <div id="customerCardsContainer" class="space-y-2 overflow-y-auto max-h-[520px] pr-1 custom-scrollbar">
             <!-- Populated by JS -->
           </div>
         </div>
 
         <!-- Selected Customer Statement (7 Cols) -->
-        <div class="lg:col-span-7 bg-white p-5 rounded-3xl border border-slate-200 shadow-sm flex flex-col">
+        <div class="lg:col-span-7 bg-white p-4 rounded-3xl border border-slate-200 shadow-sm flex flex-col">
           
-          <div id="customerStatementEmpty" class="text-center py-24 text-slate-400">
-            <div class="w-16 h-16 mx-auto rounded-3xl bg-slate-100 flex items-center justify-center text-3xl mb-3 text-slate-300">
+          <div id="customerStatementEmpty" class="text-center py-20 text-slate-400">
+            <div class="w-14 h-14 mx-auto rounded-3xl bg-slate-100 flex items-center justify-center text-2xl mb-2 text-slate-300">
               <i class="fa-solid fa-address-book"></i>
             </div>
-            <p class="text-sm font-bold text-slate-500">Select a customer from the left</p>
-            <p class="text-xs text-slate-400 mt-1">Their full passbook history and outstanding dues will appear here</p>
+            <p class="text-xs font-bold text-slate-500">Select a customer from the list</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Their ledger passbook and dues will appear here</p>
           </div>
 
-          <div id="customerStatementArea" class="hidden flex-col h-full space-y-4">
+          <div id="customerStatementArea" class="hidden flex-col h-full space-y-3.5">
             
-            <!-- Summary Banner -->
-            <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white p-5 rounded-3xl flex flex-wrap justify-between items-center gap-4 shadow-md">
+            <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white p-4 rounded-2xl flex flex-wrap justify-between items-center gap-3 shadow-sm">
               <div>
-                <h3 class="text-lg font-black text-amber-400" id="statementCustName">-</h3>
-                <p class="text-xs text-slate-300 mt-0.5" id="statementCustMeta">-</p>
+                <h3 class="text-base sm:text-lg font-black text-amber-400" id="statementCustName">-</h3>
+                <p class="text-xs text-slate-300" id="statementCustMeta">-</p>
               </div>
               <div class="text-right">
-                <span class="text-xs text-slate-400 font-semibold">Total Outstanding Due</span>
-                <div class="text-2xl font-black text-rose-400 font-mono" id="statementCustBalance">₹0</div>
+                <span class="text-[11px] text-slate-400 font-semibold block">Total Due Balance</span>
+                <div class="text-xl sm:text-2xl font-black text-rose-400 font-mono" id="statementCustBalance">₹0</div>
               </div>
             </div>
 
-            <!-- Action Buttons -->
-            <div class="flex items-center gap-3 flex-wrap">
-              <button onclick="openPaymentModalForSelected()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl text-xs flex items-center gap-2 shadow-sm transition">
-                <i class="fa-solid fa-hand-holding-dollar"></i> Record Payment Received
+            <div class="flex items-center gap-2 flex-wrap">
+              <button onclick="openPaymentModalForSelected()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl text-xs flex items-center gap-1.5 shadow-sm transition">
+                <i class="fa-solid fa-hand-holding-dollar"></i> Record Payment
               </button>
-              <button onclick="sendWhatsAppReminder()" class="px-4 py-2 bg-emerald-800 hover:bg-emerald-900 text-white font-bold rounded-2xl text-xs flex items-center gap-2 shadow-sm transition">
-                <i class="fa-brands fa-whatsapp text-emerald-400 text-base"></i> Send WhatsApp Reminder
+              <button onclick="sendWhatsAppReminder()" class="px-3.5 py-2 bg-emerald-800 hover:bg-emerald-900 text-white font-bold rounded-2xl text-xs flex items-center gap-1.5 shadow-sm transition">
+                <i class="fa-brands fa-whatsapp text-emerald-400 text-sm"></i> WhatsApp Reminder
               </button>
             </div>
 
             <!-- Passbook Table -->
-            <div class="border border-slate-200 rounded-2xl overflow-hidden flex-grow shadow-inner">
-              <div class="bg-slate-100 px-4 py-2.5 border-b border-slate-200 text-xs font-bold text-slate-700 uppercase tracking-wider">
+            <div class="border border-slate-200 rounded-2xl overflow-hidden flex-grow">
+              <div class="bg-slate-100 px-3 py-2 border-b border-slate-200 text-xs font-bold text-slate-700 uppercase tracking-wider">
                 Passbook Transaction History
               </div>
-              <div class="overflow-y-auto max-h-[360px] custom-scrollbar">
+              <div class="overflow-y-auto max-h-[340px] custom-scrollbar">
                 <table class="w-full text-left text-xs border-collapse">
                   <thead class="bg-slate-50 text-slate-600 border-b border-slate-200 sticky top-0">
                     <tr>
-                      <th class="p-2.5">Date</th>
-                      <th class="p-2.5">Particulars</th>
-                      <th class="p-2.5 text-rose-700 text-right">Debit (+)</th>
-                      <th class="p-2.5 text-emerald-700 text-right">Credit (-)</th>
-                      <th class="p-2.5 text-right">Balance</th>
+                      <th class="p-2">Date</th>
+                      <th class="p-2">Particulars</th>
+                      <th class="p-2 text-rose-700 text-right">Debit (+)</th>
+                      <th class="p-2 text-emerald-700 text-right">Credit (-)</th>
+                      <th class="p-2 text-right">Balance</th>
                     </tr>
                   </thead>
                   <tbody id="statementTableBody" class="divide-y divide-slate-100 font-medium">
@@ -531,82 +544,80 @@
     <!-- ============================================== -->
     <!-- 4. MANDI INWARD (STOCK PURCHASE) TAB           -->
     <!-- ============================================== -->
-    <div id="view-inward" class="tab-content hidden flex-col space-y-6">
+    <div id="view-inward" class="tab-content hidden flex-col space-y-4">
       
-      <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm">
-        <h2 class="text-xl font-black text-slate-900 flex items-center gap-2.5">
+      <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-sm">
+        <h2 class="text-lg sm:text-xl font-black text-slate-900 flex items-center gap-2">
           <i class="fa-solid fa-truck-ramp-box text-emerald-600"></i>
           Mandi & Rice Mill Purchase Inward
         </h2>
-        <p class="text-xs text-slate-500 font-medium mt-0.5">Record fresh arrivals of rice and wheat bags from suppliers and mandi agents</p>
+        <p class="text-xs text-slate-500 font-medium">Receive fresh grain bags from suppliers and mandi agents</p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
         
-        <!-- Form (5 Cols) -->
-        <div class="md:col-span-5 bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-4">
-          <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider border-b border-slate-100 pb-2.5">
+        <div class="md:col-span-5 bg-white p-4 rounded-3xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider border-b border-slate-100 pb-2">
             New Truck / Consignment Entry
           </h3>
           
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">Select Grain / Variety:</label>
-            <select id="inwardItemSelect" class="w-full text-xs p-2.5 border border-slate-300 rounded-2xl focus:ring-2 focus:ring-amber-500 font-semibold">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Select Variety:</label>
+            <select id="inwardItemSelect" class="w-full text-xs p-2 border border-slate-300 rounded-xl font-semibold">
               <!-- Populated by JS -->
             </select>
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">Number of Bags Inward:</label>
-            <input type="number" id="inwardBagsCount" min="1" placeholder="e.g. 100" class="w-full text-xs p-2.5 border border-slate-300 rounded-2xl font-bold">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Number of Bags Inward:</label>
+            <input type="number" id="inwardBagsCount" min="1" placeholder="e.g. 50" class="w-full text-xs p-2 border border-slate-300 rounded-xl font-bold">
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">Supplier / Mill Agent Name:</label>
-            <input type="text" id="inwardSupplier" placeholder="e.g. Aggarwal Rice Mill, Karnal" class="w-full text-xs p-2.5 border border-slate-300 rounded-2xl">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Supplier / Mill Agent:</label>
+            <input type="text" id="inwardSupplier" placeholder="e.g. Aggarwal Rice Mill, Karnal" class="w-full text-xs p-2 border border-slate-300 rounded-xl">
           </div>
 
-          <div class="grid grid-cols-2 gap-3">
+          <div class="grid grid-cols-2 gap-2">
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1.5">Vehicle / Truck No:</label>
-              <input type="text" id="inwardVehicle" placeholder="HR-05-AB-1234" class="w-full text-xs p-2.5 border border-slate-300 rounded-2xl">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Vehicle No:</label>
+              <input type="text" id="inwardVehicle" placeholder="HR-05-AB-1234" class="w-full text-xs p-2 border border-slate-300 rounded-xl">
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1.5">Purchase Cost (per Bag ₹):</label>
-              <input type="number" id="inwardRate" placeholder="₹" class="w-full text-xs p-2.5 border border-slate-300 rounded-2xl font-bold">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Purchase Rate (per Bag ₹):</label>
+              <input type="number" id="inwardRate" placeholder="₹" class="w-full text-xs p-2 border border-slate-300 rounded-xl font-bold">
             </div>
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1.5">Notes / Labour & Freight (Hamali):</label>
-            <input type="text" id="inwardNotes" placeholder="Gunny bag charges, freight details..." class="w-full text-xs p-2.5 border border-slate-300 rounded-2xl">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Notes / Freight Charges:</label>
+            <input type="text" id="inwardNotes" placeholder="Labour, bardana charges..." class="w-full text-xs p-2 border border-slate-300 rounded-xl">
           </div>
 
-          <button onclick="submitInward()" class="w-full py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold rounded-2xl text-xs shadow-md transition flex items-center justify-center gap-2">
-            <i class="fa-solid fa-arrow-down-to-bracket text-sm"></i>
-            <span>Receive Consignment into Godown Stock</span>
+          <button onclick="submitInward()" class="w-full py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold rounded-2xl text-xs shadow-md transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-arrow-down-to-bracket"></i>
+            <span>Add Bags to Warehouse</span>
           </button>
         </div>
 
-        <!-- Supplier & Mandi Advisory (7 Cols) -->
-        <div class="md:col-span-7 bg-amber-50/60 p-6 rounded-3xl border border-amber-200/80 flex flex-col justify-between">
-          <div class="space-y-4">
-            <h4 class="font-black text-amber-950 text-sm flex items-center gap-2">
+        <div class="md:col-span-7 bg-amber-50/70 p-5 rounded-3xl border border-amber-200 flex flex-col justify-between">
+          <div class="space-y-3">
+            <h4 class="font-black text-amber-950 text-sm flex items-center gap-1.5">
               <i class="fa-solid fa-lightbulb text-amber-600"></i>
-              Best Practices for Grain Trading
+              Grain Inventory Advisory
             </h4>
-            <div class="text-xs text-amber-900/80 space-y-2.5 leading-relaxed font-medium">
-              <p>• <strong>FIFO Batching:</strong> Selling older batches first guarantees pest-free inventory and avoids quality deterioration.</p>
-              <p>• <strong>Gunny Bag (Bardana) Audit:</strong> Verify the count of returned or billed empty bags on every delivery to prevent asset shrinkage.</p>
-              <p>• <strong>Weighbridge Verification:</strong> Always reconcile mandi weighbridge receipts against the unloading scale weight to spot en-route moisture or grain leakage.</p>
+            <div class="text-xs text-amber-900/80 space-y-2 leading-relaxed">
+              <p>• <strong>FIFO First:</strong> Always clear the oldest stock before moving fresh consignments to prevent pest infestation.</p>
+              <p>• <strong>Bardana Reconciliation:</strong> Check gunny bag counts upon unloading to ensure returnable packaging balance is maintained.</p>
+              <p>• <strong>Moisture Scale Check:</strong> Compare mandi weighbridge slip with physical bag weights on arrival.</p>
             </div>
           </div>
 
-          <div class="bg-white p-4 rounded-2xl border border-amber-200 mt-6 text-xs shadow-sm">
-            <strong class="text-slate-900 uppercase tracking-wide">Key Mandi Partners:</strong>
-            <ul class="mt-2 space-y-1.5 text-slate-600">
-              <li>1. <strong>Aggarwal Agro Rice Mill, Karnal</strong> (Basmati Supplier) • +91 94160 12345</li>
-              <li>2. <strong>Kisan Grain Agency, Sehore Mandi</strong> (MP Sharbati Wheat) • +91 94250 98765</li>
+          <div class="bg-white p-3.5 rounded-2xl border border-amber-200 mt-4 text-xs">
+            <strong class="text-slate-900 uppercase tracking-wide">Registered Suppliers:</strong>
+            <ul class="mt-1.5 space-y-1 text-slate-600">
+              <li>1. <strong>Aggarwal Agro Rice Mill, Karnal</strong> • +91 94160 12345</li>
+              <li>2. <strong>Kisan Grain Agency, Sehore Mandi</strong> • +91 94250 98765</li>
             </ul>
           </div>
         </div>
@@ -618,32 +629,32 @@
     <!-- ============================================== -->
     <!-- 5. SALES INVOICE HISTORY TAB                   -->
     <!-- ============================================== -->
-    <div id="view-history" class="tab-content hidden flex-col space-y-6">
+    <div id="view-history" class="tab-content hidden flex-col space-y-4">
       
-      <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm flex flex-wrap justify-between items-center gap-4">
+      <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-sm flex flex-wrap justify-between items-center gap-3">
         <div>
-          <h2 class="text-xl font-black text-slate-900 flex items-center gap-2.5">
+          <h2 class="text-lg sm:text-xl font-black text-slate-900 flex items-center gap-2">
             <i class="fa-solid fa-file-invoice text-amber-600"></i>
-            Sales Invoices & Transactions History
+            Sales Invoices History
           </h2>
-          <p class="text-xs text-slate-500 font-medium mt-0.5">Complete record of retail counter sales, wholesale orders and payment modes</p>
+          <p class="text-xs text-slate-500 font-medium">All retail and wholesale customer sales receipts</p>
         </div>
       </div>
 
       <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs">
+          <table class="w-full text-left border-collapse text-xs min-w-[750px]">
             <thead>
               <tr class="bg-slate-900 text-white uppercase text-[11px] tracking-wider font-bold">
-                <th class="p-3.5">Invoice #</th>
-                <th class="p-3.5">Date & Time</th>
-                <th class="p-3.5">Customer</th>
-                <th class="p-3.5">Items Sold</th>
-                <th class="p-3.5 text-right">Net Bill</th>
-                <th class="p-3.5 text-right">Paid</th>
-                <th class="p-3.5 text-right text-rose-300">Credit Balance</th>
-                <th class="p-3.5 text-center">Payment Mode</th>
-                <th class="p-3.5 text-center">Receipt</th>
+                <th class="p-3">Invoice #</th>
+                <th class="p-3">Date & Time</th>
+                <th class="p-3">Customer</th>
+                <th class="p-3">Items Sold</th>
+                <th class="p-3 text-right">Net Bill</th>
+                <th class="p-3 text-right">Paid</th>
+                <th class="p-3 text-right text-rose-300">Credit Balance</th>
+                <th class="p-3 text-center">Payment Mode</th>
+                <th class="p-3 text-center">Slip</th>
               </tr>
             </thead>
             <tbody id="salesHistoryTableBody" class="divide-y divide-slate-100 font-medium text-slate-700">
@@ -657,56 +668,73 @@
 
   </main>
 
+  <!-- MOBILE STICKY BOTTOM CART BAR -->
+  <div id="mobileStickyCartBar" class="lg:hidden fixed bottom-0 left-0 right-0 bg-salim-dark text-white p-2.5 border-t border-slate-700 shadow-2xl z-30 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-black text-sm">
+        <i class="fa-solid fa-cart-shopping"></i>
+      </div>
+      <div>
+        <div class="text-[10px] text-slate-400 font-medium"><span id="stickyCartItemCount">0</span> Items in Bill</div>
+        <div class="text-base font-black text-emerald-400" id="stickyCartTotal">₹0</div>
+      </div>
+    </div>
+    <button onclick="switchMobilePosView('cart')" class="px-4 py-2 bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600 text-white font-extrabold rounded-xl text-xs flex items-center gap-1.5 shadow">
+      <span>View Bill & Pay</span>
+      <i class="fa-solid fa-arrow-right text-xs"></i>
+    </button>
+  </div>
+
   <!-- ============================================== -->
-  <!-- MODALS (ROUNDED & MODERN)                      -->
+  <!-- MODALS SECTION                                 -->
   <!-- ============================================== -->
 
   <!-- 1. UNPACK BAG MODAL -->
-  <div id="unpackModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-t-4 border-amber-500">
-      <div class="flex justify-between items-center mb-3">
+  <div id="unpackModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border-t-4 border-amber-500">
+      <div class="flex justify-between items-center mb-2.5">
         <h3 class="font-black text-base text-slate-900 flex items-center gap-2">
           <i class="fa-solid fa-box-open text-amber-600"></i>
-          Unpack Bag to Loose Stock
+          Unpack Bag to Counter Loose
         </h3>
-        <button onclick="closeModal('unpackModal')" class="text-slate-400 hover:text-slate-600">
+        <button onclick="closeModal('unpackModal')" class="text-slate-400 hover:text-slate-600 p-1">
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
 
-      <p class="text-xs text-slate-500 mb-4">
-        Move sealed bags from the warehouse into open loose stock on the store counter:
+      <p class="text-xs text-slate-500 mb-3.5">
+        Open warehouse sealed bags and transfer into open counter loose stock:
       </p>
 
-      <div class="space-y-4 text-xs">
-        <div class="bg-amber-50 p-3.5 rounded-2xl border border-amber-200">
+      <div class="space-y-3.5 text-xs">
+        <div class="bg-amber-50 p-3 rounded-2xl border border-amber-200">
           <div class="font-black text-slate-900 text-sm" id="unpackItemName">-</div>
-          <div class="text-slate-600 mt-1" id="unpackItemDetails">Packing: 50 Kg | Godown: 40 Bags</div>
+          <div class="text-slate-600 mt-0.5 text-[11px]" id="unpackItemDetails">Packing: 50 Kg</div>
         </div>
 
         <div>
-          <label class="block font-bold text-slate-700 mb-1.5">How many bags to unpack?</label>
+          <label class="block font-bold text-slate-700 mb-1">Number of Bags to Unpack:</label>
           <div class="flex items-center gap-2">
-            <input type="number" id="unpackBagsInput" value="1" min="1" class="w-full p-2.5 border border-slate-300 rounded-2xl text-base font-black text-slate-900 text-center">
+            <input type="number" id="unpackBagsInput" value="1" min="1" class="w-full p-2 border border-slate-300 rounded-xl text-base font-black text-slate-900 text-center">
             <span class="text-slate-600 font-bold whitespace-nowrap">Bag(s)</span>
           </div>
         </div>
 
-        <div class="bg-emerald-50 p-3 rounded-2xl border border-emerald-200 text-emerald-800 font-semibold flex items-center gap-2">
-          <i class="fa-solid fa-circle-check text-emerald-600 text-sm"></i>
-          <span>Will add to loose stock: <strong id="unpackCalcKg" class="font-extrabold">50 Kg</strong></span>
+        <div class="bg-emerald-50 p-2.5 rounded-xl border border-emerald-200 text-emerald-800 font-semibold flex items-center gap-2">
+          <i class="fa-solid fa-circle-check text-emerald-600"></i>
+          <span>Will add to counter: <strong id="unpackCalcKg" class="font-extrabold">50 Kg</strong></span>
         </div>
 
         <div>
-          <label class="block font-bold text-slate-700 mb-1.5">Remarks (Optional):</label>
-          <input type="text" id="unpackNotesInput" placeholder="Opened for counter retail..." class="w-full p-2.5 border border-slate-300 rounded-2xl">
+          <label class="block font-bold text-slate-700 mb-1">Remarks (Optional):</label>
+          <input type="text" id="unpackNotesInput" placeholder="Opened for counter retail..." class="w-full p-2 border border-slate-300 rounded-xl">
         </div>
 
-        <div class="flex gap-2.5 pt-2">
-          <button onclick="submitUnpack()" class="flex-1 py-3 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black rounded-2xl shadow-md transition">
-            Confirm & Unpack Bag
+        <div class="flex gap-2 pt-1">
+          <button onclick="submitUnpack()" class="flex-1 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black rounded-xl shadow transition">
+            Confirm & Open Bag
           </button>
-          <button onclick="closeModal('unpackModal')" class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl transition">
+          <button onclick="closeModal('unpackModal')" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition">
             Cancel
           </button>
         </div>
@@ -715,34 +743,34 @@
   </div>
 
   <!-- 2. RECORD WASTAGE MODAL -->
-  <div id="wastageModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-t-4 border-slate-800">
-      <div class="flex justify-between items-center mb-3">
+  <div id="wastageModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border-t-4 border-slate-800">
+      <div class="flex justify-between items-center mb-2.5">
         <h3 class="font-black text-base text-slate-900 flex items-center gap-2">
           <i class="fa-solid fa-cloud-rain text-cyan-600"></i>
-          Record Moisture & Natural Weight Loss
+          Record Moisture & Natural Loss
         </h3>
-        <button onclick="closeModal('wastageModal')" class="text-slate-400 hover:text-slate-600">
+        <button onclick="closeModal('wastageModal')" class="text-slate-400 hover:text-slate-600 p-1">
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
 
-      <div class="space-y-4 text-xs">
+      <div class="space-y-3.5 text-xs">
         <div>
-          <label class="block font-bold text-slate-700 mb-1.5">Select Variety / Commodity:</label>
-          <select id="wastageItemSelect" class="w-full p-2.5 border border-slate-300 rounded-2xl font-semibold">
+          <label class="block font-bold text-slate-700 mb-1">Select Variety:</label>
+          <select id="wastageItemSelect" class="w-full p-2 border border-slate-300 rounded-xl font-semibold">
             <!-- Populated by JS -->
           </select>
         </div>
 
         <div>
-          <label class="block font-bold text-slate-700 mb-1.5">Weight Lost (Kg):</label>
-          <input type="number" step="0.1" id="wastageKgInput" placeholder="e.g. 1.5" class="w-full p-2.5 border border-slate-300 rounded-2xl font-bold">
+          <label class="block font-bold text-slate-700 mb-1">Weight Lost (Kg):</label>
+          <input type="number" step="0.1" id="wastageKgInput" placeholder="e.g. 1.5" class="w-full p-2 border border-slate-300 rounded-xl font-bold">
         </div>
 
         <div>
-          <label class="block font-bold text-slate-700 mb-1.5">Reason for Adjustment:</label>
-          <select id="wastageReasonSelect" class="w-full p-2.5 border border-slate-300 rounded-2xl font-medium">
+          <label class="block font-bold text-slate-700 mb-1">Reason:</label>
+          <select id="wastageReasonSelect" class="w-full p-2 border border-slate-300 rounded-xl">
             <option value="Moisture evaporation (Natural loss)">Moisture evaporation (Natural loss)</option>
             <option value="Screening & dust removal loss">Screening & dust removal loss</option>
             <option value="Weighing scale spillage / wastage">Weighing scale spillage / wastage</option>
@@ -750,11 +778,11 @@
           </select>
         </div>
 
-        <div class="flex gap-2.5 pt-2">
-          <button onclick="submitWastage()" class="flex-1 py-3 bg-slate-900 hover:bg-slate-800 text-white font-black rounded-2xl shadow-md transition">
+        <div class="flex gap-2 pt-1">
+          <button onclick="submitWastage()" class="flex-1 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-black rounded-xl shadow transition">
             Save Adjustment
           </button>
-          <button onclick="closeModal('wastageModal')" class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl transition">
+          <button onclick="closeModal('wastageModal')" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition">
             Cancel
           </button>
         </div>
@@ -763,52 +791,52 @@
   </div>
 
   <!-- 3. ADD CUSTOMER MODAL -->
-  <div id="addCustomerModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-t-4 border-emerald-600">
-      <div class="flex justify-between items-center mb-3">
+  <div id="addCustomerModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border-t-4 border-emerald-600">
+      <div class="flex justify-between items-center mb-2.5">
         <h3 class="font-black text-base text-slate-900 flex items-center gap-2">
           <i class="fa-solid fa-user-plus text-emerald-600"></i>
           Open New Customer Account
         </h3>
-        <button onclick="closeModal('addCustomerModal')" class="text-slate-400 hover:text-slate-600">
+        <button onclick="closeModal('addCustomerModal')" class="text-slate-400 hover:text-slate-600 p-1">
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
 
-      <div class="space-y-4 text-xs">
+      <div class="space-y-3 text-xs">
         <div>
-          <label class="block font-bold text-slate-700 mb-1.5">Customer / Firm Name:</label>
-          <input type="text" id="custNameInput" placeholder="e.g. Al-Madina Hotel / Rajesh Caterer" class="w-full p-2.5 border border-slate-300 rounded-2xl font-bold">
+          <label class="block font-bold text-slate-700 mb-1">Customer / Hotel / Firm Name:</label>
+          <input type="text" id="custNameInput" placeholder="e.g. Al-Madina Hotel / Rajesh Caterer" class="w-full p-2 border border-slate-300 rounded-xl font-bold">
         </div>
         <div>
-          <label class="block font-bold text-slate-700 mb-1.5">Phone Number (For WhatsApp Invoices):</label>
-          <input type="text" id="custPhoneInput" placeholder="10-digit mobile number" class="w-full p-2.5 border border-slate-300 rounded-2xl font-medium">
+          <label class="block font-bold text-slate-700 mb-1">Phone Number (For WhatsApp Invoices):</label>
+          <input type="text" id="custPhoneInput" placeholder="10-digit mobile number" class="w-full p-2 border border-slate-300 rounded-xl">
         </div>
         <div>
-          <label class="block font-bold text-slate-700 mb-1.5">Address / Area:</label>
-          <input type="text" id="custAddressInput" placeholder="Station Road, Ward 4" class="w-full p-2.5 border border-slate-300 rounded-2xl">
+          <label class="block font-bold text-slate-700 mb-1">Address / Locality:</label>
+          <input type="text" id="custAddressInput" placeholder="Station Road, Ward 4" class="w-full p-2 border border-slate-300 rounded-xl">
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block font-bold text-slate-700 mb-1.5">Credit Limit (₹):</label>
-            <input type="number" id="custCreditLimitInput" value="30000" class="w-full p-2.5 border border-slate-300 rounded-2xl font-bold">
+            <label class="block font-bold text-slate-700 mb-1">Credit Limit (₹):</label>
+            <input type="number" id="custCreditLimitInput" value="30000" class="w-full p-2 border border-slate-300 rounded-xl font-bold">
           </div>
           <div>
-            <label class="block font-bold text-slate-700 mb-1.5">Customer Type:</label>
-            <select id="custTypeInput" class="w-full p-2.5 border border-slate-300 rounded-2xl font-semibold">
+            <label class="block font-bold text-slate-700 mb-1">Customer Type:</label>
+            <select id="custTypeInput" class="w-full p-2 border border-slate-300 rounded-xl font-semibold">
               <option value="Hotel">Hotel / Restaurant</option>
-              <option value="Caterer">Caterer / Events</option>
+              <option value="Caterer">Caterer / Halwai</option>
               <option value="Retailer">Kirana Retailer</option>
               <option value="Regular">Regular Household</option>
             </select>
           </div>
         </div>
 
-        <div class="flex gap-2.5 pt-2">
-          <button onclick="submitNewCustomer()" class="flex-1 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-2xl shadow-md transition">
+        <div class="flex gap-2 pt-2">
+          <button onclick="submitNewCustomer()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl shadow transition">
             Create Account
           </button>
-          <button onclick="closeModal('addCustomerModal')" class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl transition">
+          <button onclick="closeModal('addCustomerModal')" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition">
             Cancel
           </button>
         </div>
@@ -816,50 +844,50 @@
     </div>
   </div>
 
-  <!-- 4. RECEIVE PAYMENT MODAL -->
-  <div id="paymentModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-t-4 border-emerald-600">
-      <div class="flex justify-between items-center mb-3">
+  <!-- 4. RECORD PAYMENT MODAL -->
+  <div id="paymentModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border-t-4 border-emerald-600">
+      <div class="flex justify-between items-center mb-2.5">
         <h3 class="font-black text-base text-slate-900 flex items-center gap-2">
           <i class="fa-solid fa-hand-holding-dollar text-emerald-600"></i>
           Record Credit Payment Received
         </h3>
-        <button onclick="closeModal('paymentModal')" class="text-slate-400 hover:text-slate-600">
+        <button onclick="closeModal('paymentModal')" class="text-slate-400 hover:text-slate-600 p-1">
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
 
-      <div class="space-y-4 text-xs">
-        <div class="bg-slate-100 p-3.5 rounded-2xl border border-slate-200">
+      <div class="space-y-3.5 text-xs">
+        <div class="bg-slate-100 p-3 rounded-2xl border border-slate-200">
           <div class="font-black text-slate-900 text-sm" id="payModalCustName">-</div>
-          <div class="text-rose-600 font-bold mt-1" id="payModalCustBalance">Outstanding: ₹0</div>
+          <div class="text-rose-600 font-bold mt-0.5" id="payModalCustBalance">Outstanding: ₹0</div>
         </div>
 
         <div>
-          <label class="block font-bold text-slate-700 mb-1.5">Payment Amount Received (₹):</label>
-          <input type="number" id="payModalAmount" placeholder="₹" class="w-full p-3 border border-slate-300 rounded-2xl text-lg font-black text-emerald-700">
+          <label class="block font-bold text-slate-700 mb-1">Amount Received (₹):</label>
+          <input type="number" id="payModalAmount" placeholder="₹" class="w-full p-2.5 border border-slate-300 rounded-xl text-lg font-black text-emerald-700">
         </div>
 
         <div>
-          <label class="block font-bold text-slate-700 mb-1.5">Payment Mode:</label>
-          <select id="payModalMode" class="w-full p-2.5 border border-slate-300 rounded-2xl font-semibold">
+          <label class="block font-bold text-slate-700 mb-1">Payment Mode:</label>
+          <select id="payModalMode" class="w-full p-2 border border-slate-300 rounded-xl font-semibold">
             <option value="cash">💵 Cash Payment</option>
-            <option value="upi">📱 Online UPI / GPay / PhonePe</option>
+            <option value="upi">📱 Online UPI / PhonePe / GPay</option>
             <option value="bank">🏦 Bank Transfer / NEFT</option>
-            <option value="cheque">📑 Bank Cheque</option>
+            <option value="cheque">📑 Cheque</option>
           </select>
         </div>
 
         <div>
-          <label class="block font-bold text-slate-700 mb-1.5">Notes / Receipt Remarks:</label>
-          <input type="text" id="payModalNotes" placeholder="Partial payment / settlement..." class="w-full p-2.5 border border-slate-300 rounded-2xl">
+          <label class="block font-bold text-slate-700 mb-1">Remarks:</label>
+          <input type="text" id="payModalNotes" placeholder="Partial payment / settlement..." class="w-full p-2 border border-slate-300 rounded-xl">
         </div>
 
-        <div class="flex gap-2.5 pt-2">
-          <button onclick="submitCustomerPayment()" class="flex-1 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-2xl shadow-md transition">
-            Record & Update Ledger
+        <div class="flex gap-2 pt-1">
+          <button onclick="submitCustomerPayment()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl shadow transition">
+            Save Payment
           </button>
-          <button onclick="closeModal('paymentModal')" class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl transition">
+          <button onclick="closeModal('paymentModal')" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition">
             Cancel
           </button>
         </div>
@@ -868,65 +896,65 @@
   </div>
 
   <!-- 5. ADD ITEM MODAL -->
-  <div id="addItemModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border-t-4 border-amber-500">
-      <div class="flex justify-between items-center mb-3">
+  <div id="addItemModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border-t-4 border-amber-500">
+      <div class="flex justify-between items-center mb-2.5">
         <h3 class="font-black text-base text-slate-900 flex items-center gap-2">
           <i class="fa-solid fa-wheat-awn text-amber-600"></i>
-          Add New Rice or Wheat Variety
+          Add New Rice / Wheat Variety
         </h3>
-        <button onclick="closeModal('addItemModal')" class="text-slate-400 hover:text-slate-600">
+        <button onclick="closeModal('addItemModal')" class="text-slate-400 hover:text-slate-600 p-1">
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
 
-      <div class="space-y-4 text-xs">
+      <div class="space-y-3 text-xs">
         <div>
-          <label class="block font-bold text-slate-700 mb-1.5">Variety Name:</label>
-          <input type="text" id="newItemName" placeholder="e.g. MP 147 Premium Desi Wheat" class="w-full p-2.5 border border-slate-300 rounded-2xl font-bold">
+          <label class="block font-bold text-slate-700 mb-1">Variety Name:</label>
+          <input type="text" id="newItemName" placeholder="e.g. MP 147 Premium Desi Wheat" class="w-full p-2 border border-slate-300 rounded-xl font-bold">
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block font-bold text-slate-700 mb-1.5">Category:</label>
-            <select id="newItemCategory" class="w-full p-2.5 border border-slate-300 rounded-2xl font-semibold">
+            <label class="block font-bold text-slate-700 mb-1">Category:</label>
+            <select id="newItemCategory" class="w-full p-2 border border-slate-300 rounded-xl font-semibold">
               <option value="rice">Rice (चावल)</option>
               <option value="wheat">Wheat (गेहूं)</option>
             </select>
           </div>
           <div>
-            <label class="block font-bold text-slate-700 mb-1.5">Packing Bag Size (Kg):</label>
-            <input type="number" id="newItemPacking" value="50" class="w-full p-2.5 border border-slate-300 rounded-2xl font-bold">
+            <label class="block font-bold text-slate-700 mb-1">Bag Packing Size (Kg):</label>
+            <input type="number" id="newItemPacking" value="50" class="w-full p-2 border border-slate-300 rounded-xl font-bold">
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block font-bold text-slate-700 mb-1.5">Initial Bags in Godown:</label>
-            <input type="number" id="newItemBags" value="30" class="w-full p-2.5 border border-slate-300 rounded-2xl font-bold">
+            <label class="block font-bold text-slate-700 mb-1">Initial Bags in Godown:</label>
+            <input type="number" id="newItemBags" value="30" class="w-full p-2 border border-slate-300 rounded-xl font-bold">
           </div>
           <div>
-            <label class="block font-bold text-slate-700 mb-1.5">Initial Counter Loose (Kg):</label>
-            <input type="number" id="newItemLoose" value="15" class="w-full p-2.5 border border-slate-300 rounded-2xl font-bold">
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block font-bold text-slate-700 mb-1.5">Wholesale Rate (₹ per Bag):</label>
-            <input type="number" id="newItemWholesaleBag" placeholder="₹ 2100" class="w-full p-2.5 border border-slate-300 rounded-2xl font-bold">
-          </div>
-          <div>
-            <label class="block font-bold text-slate-700 mb-1.5">Retail Rate (₹ per Kg):</label>
-            <input type="number" id="newItemRetailKg" placeholder="₹ 45" class="w-full p-2.5 border border-slate-300 rounded-2xl font-bold">
+            <label class="block font-bold text-slate-700 mb-1">Initial Counter Loose (Kg):</label>
+            <input type="number" id="newItemLoose" value="15" class="w-full p-2 border border-slate-300 rounded-xl font-bold">
           </div>
         </div>
 
-        <div class="flex gap-2.5 pt-2">
-          <button onclick="submitNewItem()" class="flex-1 py-3 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black rounded-2xl shadow-md transition">
-            Save Variety to Inventory
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Wholesale Rate (₹ per Bag):</label>
+            <input type="number" id="newItemWholesaleBag" placeholder="₹ 2100" class="w-full p-2 border border-slate-300 rounded-xl font-bold">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Retail Rate (₹ per Kg):</label>
+            <input type="number" id="newItemRetailKg" placeholder="₹ 45" class="w-full p-2 border border-slate-300 rounded-xl font-bold">
+          </div>
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button onclick="submitNewItem()" class="flex-1 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black rounded-xl shadow transition">
+            Save to Inventory
           </button>
-          <button onclick="closeModal('addItemModal')" class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl transition">
+          <button onclick="closeModal('addItemModal')" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition">
             Cancel
           </button>
         </div>
@@ -935,33 +963,33 @@
   </div>
 
   <!-- 6. INVOICE RECEIPT & WHATSAPP MODAL -->
-  <div id="receiptModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-t-4 border-amber-500 max-h-[92vh] flex flex-col">
-      <div class="flex justify-between items-center mb-3">
+  <div id="receiptModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 sm:p-6 shadow-2xl border-t-4 border-amber-500 max-h-[92vh] flex flex-col">
+      <div class="flex justify-between items-center mb-2.5">
         <h3 class="font-black text-base text-slate-900 flex items-center gap-2">
           <i class="fa-solid fa-receipt text-amber-600"></i>
           Sales Receipt
         </h3>
-        <button onclick="closeModal('receiptModal')" class="text-slate-400 hover:text-slate-600">
+        <button onclick="closeModal('receiptModal')" class="text-slate-400 hover:text-slate-600 p-1">
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
 
       <!-- Thermal Print Slip -->
-      <div id="printReceiptArea" class="bg-amber-50/40 p-4 border border-dashed border-slate-400 rounded-2xl text-slate-900 font-mono text-xs space-y-2 overflow-y-auto flex-grow custom-scrollbar">
+      <div id="printReceiptArea" class="bg-amber-50/40 p-3.5 border border-dashed border-slate-400 rounded-2xl text-slate-900 font-mono text-xs space-y-2 overflow-y-auto flex-grow custom-scrollbar">
         <!-- Rendered by JS -->
       </div>
 
-      <div class="flex flex-col gap-2.5 pt-4">
-        <button onclick="shareWhatsAppReceipt()" id="btnWhatsAppShare" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-2xl text-xs flex items-center justify-center gap-2 shadow-md transition">
-          <i class="fa-brands fa-whatsapp text-base"></i>
+      <div class="flex flex-col gap-2 pt-3">
+        <button onclick="shareWhatsAppReceipt()" id="btnWhatsAppShare" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-xl text-xs flex items-center justify-center gap-2 shadow transition">
+          <i class="fa-brands fa-whatsapp text-sm"></i>
           <span>Share Bill via WhatsApp</span>
         </button>
         <div class="flex gap-2">
-          <button onclick="window.print()" class="flex-1 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-2xl text-xs flex items-center justify-center gap-1.5 transition">
+          <button onclick="window.print()" class="flex-1 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1 transition">
             <i class="fa-solid fa-print"></i> Print Slip
           </button>
-          <button onclick="closeModal('receiptModal')" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl text-xs transition">
+          <button onclick="closeModal('receiptModal')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition">
             Close
           </button>
         </div>
@@ -969,9 +997,8 @@
     </div>
   </div>
 
-  <!-- FOOTER -->
-  <footer class="bg-slate-900 text-slate-400 text-xs py-4 text-center border-t border-slate-800 mt-auto">
-    <p>🌾 <strong>Salim Traders ERP</strong> • Modern Dual-Unit Commodity Inventory & POS Billing Platform</p>
+  <footer class="bg-salim-dark text-slate-400 text-xs py-3 text-center border-t border-slate-800 mt-auto hidden lg:block">
+    <p>🌾 <strong>Salim Traders ERP</strong> • Modern Dual-Unit Grain Commodities & POS System</p>
   </footer>
 
   <script src="/app.js"></script>

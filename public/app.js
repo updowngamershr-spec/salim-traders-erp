@@ -1,4 +1,4 @@
-// Salim Traders ERP - Modern Frontend Engine (English & Rounded UI)
+// Salim Traders ERP - Responsive Engine with Real Grain Photos & Mobile POS
 let appData = {
   storeInfo: {},
   items: [],
@@ -16,8 +16,13 @@ let currentPaymentMode = 'cash';
 let scaleWeight = 0.00;
 let selectedCustomerIdForLedger = null;
 let currentReceiptSale = null;
+let currentMobilePosView = 'catalog'; // 'catalog' or 'cart'
 
-// Initialize on Load
+// High Quality Local Grain Visual Fallbacks (SVGs that always load with 0 network delay)
+const RICE_SVG_FALLBACK = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 250' width='400' height='250'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%231e293b'/%3E%3Cstop offset='100%25' stop-color='%230f172a'/%3E%3C/linearGradient%3E%3ClinearGradient id='grain' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23fef08a'/%3E%3Cstop offset='100%25' stop-color='%23eab308'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100%25' height='100%25' fill='url(%23bg)'/%3E%3Ccircle cx='200' cy='125' r='75' fill='%23334155' opacity='0.4'/%3E%3Cpath d='M150 140 C170 80, 230 80, 250 140 C230 180, 170 180, 150 140 Z' fill='url(%23grain)'/%3E%3Cpath d='M180 145 C190 95, 220 95, 230 145 C220 170, 190 170, 180 145 Z' fill='%23fef9c3'/%3E%3Ctext x='200' y='215' fill='%23fde047' font-family='sans-serif' font-size='16' font-weight='bold' text-anchor='middle'%3EPREMIUM RICE%3C/text%3E%3C/svg%3E";
+
+const WHEAT_SVG_FALLBACK = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 250' width='400' height='250'%3E%3Cdefs%3E%3ClinearGradient id='bgw' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%231e293b'/%3E%3Cstop offset='100%25' stop-color='%230f172a'/%3E%3C/linearGradient%3E%3ClinearGradient id='wgrain' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23fbbf24'/%3E%3Cstop offset='100%25' stop-color='%23b45309'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100%25' height='100%25' fill='url(%23bgw)'/%3E%3Ccircle cx='200' cy='125' r='75' fill='%23334155' opacity='0.4'/%3E%3Cpath d='M200 40 L200 200' stroke='%23f59e0b' stroke-width='4' stroke-linecap='round'/%3E%3Cellipse cx='185' cy='90' rx='14' ry='22' transform='rotate(-30 185 90)' fill='url(%23wgrain)'/%3E%3Cellipse cx='215' cy='90' rx='14' ry='22' transform='rotate(30 215 90)' fill='url(%23wgrain)'/%3E%3Cellipse cx='185' cy='130' rx='14' ry='22' transform='rotate(-30 185 130)' fill='url(%23wgrain)'/%3E%3Cellipse cx='215' cy='130' rx='14' ry='22' transform='rotate(30 215 130)' fill='url(%23wgrain)'/%3E%3Cellipse cx='200' cy='60' rx='12' ry='20' fill='url(%23wgrain)'/%3E%3Ctext x='200' y='225' fill='%23fbbf24' font-family='sans-serif' font-size='16' font-weight='bold' text-anchor='middle'%3ESHEN GOLDEN WHEAT%3C/text%3E%3C/svg%3E";
+
 document.addEventListener('DOMContentLoaded', () => {
   fetchData();
   startClock();
@@ -62,10 +67,40 @@ function renderAll() {
   renderSalesHistory();
   renderInwardSelect();
   renderWastageSelect();
+  updateMobileStickyCart();
 }
 
 // ----------------------------------------------------
-// TAB SWITCHING
+// MOBILE POS TOGGLE [PRODUCTS] vs [CART]
+// ----------------------------------------------------
+function switchMobilePosView(view) {
+  currentMobilePosView = view;
+  const catalogCol = document.getElementById('posCatalogCol');
+  const cartCol = document.getElementById('posCartCol');
+  const btnCat = document.getElementById('mob-btn-catalog');
+  const btnCart = document.getElementById('mob-btn-cart');
+
+  if (view === 'cart') {
+    catalogCol.classList.add('hidden');
+    catalogCol.classList.remove('flex');
+    cartCol.classList.remove('hidden');
+    cartCol.classList.add('flex');
+
+    btnCart.className = 'flex-1 py-2 rounded-xl text-xs font-bold text-center bg-slate-900 text-white transition shadow-sm';
+    btnCat.className = 'flex-1 py-2 rounded-xl text-xs font-bold text-center text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5';
+  } else {
+    cartCol.classList.add('hidden');
+    cartCol.classList.remove('flex');
+    catalogCol.classList.remove('hidden');
+    catalogCol.classList.add('flex');
+
+    btnCat.className = 'flex-1 py-2 rounded-xl text-xs font-bold text-center bg-slate-900 text-white transition shadow-sm';
+    btnCart.className = 'flex-1 py-2 rounded-xl text-xs font-bold text-center text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5';
+  }
+}
+
+// ----------------------------------------------------
+// TAB NAVIGATION
 // ----------------------------------------------------
 function switchTab(tabId) {
   currentTab = tabId;
@@ -77,14 +112,25 @@ function switchTab(tabId) {
       if (t === tabId) {
         view.classList.remove('hidden');
         view.classList.add('flex');
-        btn.className = 'tab-btn px-5 py-2.5 rounded-2xl font-bold text-sm flex items-center gap-2.5 bg-amber-500 text-slate-950 transition-all shadow-md';
+        btn.className = 'tab-btn px-4 sm:px-5 py-2 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-2 bg-amber-500 text-slate-950 transition-all shadow whitespace-nowrap flex-shrink-0';
       } else {
         view.classList.add('hidden');
         view.classList.remove('flex');
-        btn.className = 'tab-btn px-5 py-2.5 rounded-2xl font-semibold text-sm flex items-center gap-2.5 text-slate-300 hover:text-white hover:bg-slate-800/80 transition-all';
+        btn.className = 'tab-btn px-4 sm:px-5 py-2 rounded-2xl font-semibold text-xs sm:text-sm flex items-center gap-2 text-slate-300 hover:text-white hover:bg-slate-800 transition-all whitespace-nowrap flex-shrink-0';
       }
     }
   });
+
+  const mobileBar = document.getElementById('mobileStickyCartBar');
+  if (mobileBar) {
+    if (tabId === 'pos' && cart.length > 0 && currentMobilePosView === 'catalog') {
+      mobileBar.classList.remove('hidden');
+      mobileBar.classList.add('flex');
+    } else {
+      mobileBar.classList.add('hidden');
+      mobileBar.classList.remove('flex');
+    }
+  }
 
   if (tabId === 'khata' && !selectedCustomerIdForLedger && appData.customers.length > 0) {
     selectCustomerForLedger(appData.customers[0].id);
@@ -101,7 +147,10 @@ function updateHeaderMetrics() {
       todayTotal += (s.netTotal || 0);
     });
   }
-  document.getElementById('headerTodaySales').innerText = `₹${todayTotal.toLocaleString('en-IN')}`;
+  const salesStr = `₹${todayTotal.toLocaleString('en-IN')}`;
+  document.getElementById('headerTodaySales').innerText = salesStr;
+  const mobSales = document.getElementById('mobileHeaderSales');
+  if (mobSales) mobSales.innerText = salesStr;
 
   let totalUdhar = 0;
   let lowStockCount = 0;
@@ -110,7 +159,10 @@ function updateHeaderMetrics() {
       totalUdhar += (c.currentBalance || 0);
     });
   }
-  document.getElementById('headerTotalUdhar').innerText = `₹${totalUdhar.toLocaleString('en-IN')}`;
+  const udharStr = `₹${totalUdhar.toLocaleString('en-IN')}`;
+  document.getElementById('headerTotalUdhar').innerText = udharStr;
+  const mobUdhar = document.getElementById('mobileHeaderUdhar');
+  if (mobUdhar) mobUdhar.innerText = udharStr;
 
   if (appData.items) {
     appData.items.forEach(i => {
@@ -120,14 +172,17 @@ function updateHeaderMetrics() {
   const badge = document.getElementById('lowStockBadge');
   if (lowStockCount > 0) {
     badge.classList.remove('hidden');
-    badge.innerText = `${lowStockCount} Low Alert`;
+    badge.innerText = `${lowStockCount} Low`;
   } else {
     badge.classList.add('hidden');
   }
+
+  const mobProdCount = document.getElementById('mobProdCount');
+  if (mobProdCount) mobProdCount.innerText = appData.items.length;
 }
 
 // ----------------------------------------------------
-// DIGITAL WEIGHING SCALE LOGIC
+// WEIGHING SCALE LOGIC
 // ----------------------------------------------------
 function setScaleWeight(kg) {
   scaleWeight = parseFloat(kg);
@@ -142,12 +197,12 @@ function resetScale() {
 function updateScaleDisplay() {
   const el = document.getElementById('scaleDisplay');
   if (el) {
-    el.innerHTML = `${scaleWeight.toFixed(3)} <span class="text-base font-normal text-slate-400">Kg</span>`;
+    el.innerHTML = `${scaleWeight.toFixed(3)} <span class="text-sm font-normal text-slate-400">Kg</span>`;
   }
 }
 
 // ----------------------------------------------------
-// PRODUCT CATALOG WITH REAL GRAIN PHOTOS
+// PRODUCT CATALOG WITH UNCLIPPED PHOTOS & ROUNDED CARDS
 // ----------------------------------------------------
 function filterCategory(cat) {
   currentCategory = cat;
@@ -156,9 +211,9 @@ function filterCategory(cat) {
     const btn = document.getElementById(`btn-cat-${c}`);
     if (btn) {
       if (c === cat) {
-        btn.className = 'cat-filter-btn px-4 py-2 rounded-2xl text-xs font-extrabold bg-amber-500 text-slate-950 transition shadow-sm';
+        btn.className = 'cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 transition whitespace-nowrap shadow-sm';
       } else {
-        btn.className = 'cat-filter-btn px-4 py-2 rounded-2xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        btn.className = 'cat-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition whitespace-nowrap';
       }
     }
   });
@@ -179,7 +234,7 @@ function renderItemsGrid() {
 
   if (filtered.length === 0) {
     container.innerHTML = `
-      <div class="col-span-2 py-16 text-center text-slate-400">
+      <div class="col-span-full py-16 text-center text-slate-400">
         <div class="w-14 h-14 mx-auto rounded-3xl bg-slate-100 flex items-center justify-center text-2xl mb-2 text-slate-300">
           <i class="fa-solid fa-wheat-awn-circle-exclamation"></i>
         </div>
@@ -192,69 +247,75 @@ function renderItemsGrid() {
   container.innerHTML = filtered.map(item => {
     const isRice = item.category === 'rice';
     const isLow = item.bagsStock <= item.minAlertBags;
-    const defaultImage = isRice
-      ? "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=600&q=80"
-      : "https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=600&q=80";
-    const imageUrl = item.image || defaultImage;
+    const fallbackImage = isRice ? RICE_SVG_FALLBACK : WHEAT_SVG_FALLBACK;
+    const imageUrl = item.image || fallbackImage;
 
     return `
-      <div class="grain-card bg-white rounded-3xl border ${isLow ? 'border-amber-300 bg-amber-50/15' : 'border-slate-200/80'} shadow-sm flex flex-col justify-between overflow-hidden">
+      <div class="grain-card bg-white rounded-3xl border ${isLow ? 'border-amber-300 bg-amber-50/15' : 'border-slate-200/90'} shadow-sm flex flex-col justify-between overflow-hidden p-3.5">
         
-        <!-- Grain Photo & Badges -->
-        <div class="relative h-32 w-full overflow-hidden bg-slate-100">
-          <img src="${imageUrl}" alt="${item.name}" class="w-full h-full object-cover transition duration-300 hover:scale-105" onerror="this.src='${defaultImage}'">
-          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent"></div>
-          
-          <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
-            <span class="text-[10px] font-extrabold uppercase tracking-wide px-2.5 py-1 rounded-full shadow-sm backdrop-blur-md ${isRice ? 'bg-amber-500/90 text-slate-950' : 'bg-emerald-600/90 text-white'}">
-              ${isRice ? '🌾 Rice' : '🌱 Wheat'} (${item.packingKg}Kg Bag)
-            </span>
-          </div>
-
-          ${isLow ? `
-            <div class="absolute top-2.5 right-2.5">
-              <span class="text-[10px] bg-rose-600 text-white font-extrabold px-2 py-0.5 rounded-full shadow-sm">
-                ⚠️ Low Stock
+        <div>
+          <!-- Dedicated Photo Frame: Unclipped, beautifully rounded inside card -->
+          <div class="relative w-full h-44 rounded-2xl overflow-hidden bg-slate-900 border border-slate-100 shadow-inner flex items-center justify-center">
+            <img src="${imageUrl}" alt="${item.name}" class="w-full h-full object-cover transition duration-300 hover:scale-105" loading="lazy" onerror="this.onerror=null; this.src='${fallbackImage}'">
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent pointer-events-none"></div>
+            
+            <!-- Category Badge Top-Left -->
+            <div class="absolute top-2.5 left-2.5">
+              <span class="text-[10px] font-extrabold uppercase tracking-wide px-2.5 py-1 rounded-full shadow backdrop-blur-md ${isRice ? 'bg-amber-500 text-slate-950' : 'bg-emerald-600 text-white'}">
+                ${isRice ? '🌾 Rice' : '🌱 Wheat'} (${item.packingKg}Kg Bag)
               </span>
             </div>
-          ` : ''}
 
-          <div class="absolute bottom-2 left-3 right-3 text-white">
-            <div class="text-[10px] text-amber-300 font-semibold uppercase tracking-wider">${item.varietyCode || (isRice ? 'RICE' : 'WHEAT')}</div>
-            <h4 class="font-bold text-sm leading-tight text-white line-clamp-1" title="${item.name}">${item.name}</h4>
+            <!-- Low Stock Badge Top-Right -->
+            ${isLow ? `
+              <div class="absolute top-2.5 right-2.5">
+                <span class="text-[10px] bg-rose-600 text-white font-extrabold px-2 py-0.5 rounded-full shadow">
+                  ⚠️ Low Stock
+                </span>
+              </div>
+            ` : ''}
+
+            <!-- Variety Code Bottom-Left overlay on photo -->
+            <div class="absolute bottom-2 left-2.5">
+              <span class="text-[10px] text-amber-300 font-mono font-bold bg-black/50 px-2 py-0.5 rounded-lg backdrop-blur-sm">
+                ${item.varietyCode || (isRice ? 'RICE-VAR' : 'WHEAT-VAR')}
+              </span>
+            </div>
+          </div>
+
+          <!-- Product Details: Cleanly positioned below image, never overlapping! -->
+          <div class="mt-3">
+            <h4 class="font-extrabold text-sm text-slate-900 leading-snug line-clamp-1" title="${item.name}">${item.name}</h4>
+            <p class="text-[11px] text-slate-500 font-medium line-clamp-1 mt-0.5">${item.notes || 'Warehouse Batch: ' + item.lotDate}</p>
+          </div>
+
+          <!-- Dual-Unit Stock Tracker (Bags vs Loose) -->
+          <div class="grid grid-cols-2 gap-2 my-2.5 p-2 bg-slate-50 rounded-2xl border border-slate-100 text-xs">
+            <div>
+              <span class="text-slate-400 block text-[10px] font-semibold">Warehouse Sealed:</span>
+              <strong class="text-slate-900 text-sm font-black">${item.bagsStock}</strong> <span class="text-[11px] text-slate-500 font-bold">Bags</span>
+            </div>
+            <div>
+              <span class="text-slate-400 block text-[10px] font-semibold">Counter Loose:</span>
+              <strong class="text-emerald-700 text-sm font-black">${item.looseStockKg}</strong> <span class="text-[11px] text-slate-500 font-bold">Kg</span>
+            </div>
+          </div>
+
+          <!-- Pricing Bar -->
+          <div class="flex justify-between items-center text-xs py-1 border-t border-slate-100">
+            <span class="text-slate-500 text-[11px]">Wholesale: <strong class="text-slate-900 font-bold">₹${item.wholesaleRatePerBag}</strong>/bag</span>
+            <span class="text-slate-500 text-[11px]">Retail: <strong class="text-emerald-700 font-black text-sm">₹${item.retailRatePerKg}</strong>/kg</span>
           </div>
         </div>
 
-        <div class="p-4 flex flex-col flex-grow justify-between">
-          
-          <!-- Stock Metrics (Bags vs Loose) -->
-          <div class="grid grid-cols-2 gap-2 my-1 p-2.5 bg-slate-50 rounded-2xl border border-slate-100 text-xs">
-            <div>
-              <span class="text-slate-400 block text-[10px] font-medium">Godown Sealed:</span>
-              <strong class="text-slate-900 text-sm font-extrabold">${item.bagsStock}</strong> <span class="text-[11px] font-semibold text-slate-500">Bags</span>
-            </div>
-            <div>
-              <span class="text-slate-400 block text-[10px] font-medium">Counter Loose:</span>
-              <strong class="text-emerald-700 text-sm font-extrabold">${item.looseStockKg}</strong> <span class="text-[11px] font-semibold text-slate-500">Kg</span>
-            </div>
-          </div>
-
-          <!-- Price Display -->
-          <div class="flex justify-between items-center text-xs py-1.5 border-t border-slate-100">
-            <span class="text-slate-500 text-[11px]">Wholesale: <strong class="text-slate-900 font-bold">₹${item.wholesaleRatePerBag}</strong>/bag</span>
-            <span class="text-slate-500 text-[11px]">Retail: <strong class="text-emerald-700 font-extrabold text-sm">₹${item.retailRatePerKg}</strong>/kg</span>
-          </div>
-
-          <!-- Quick Actions -->
-          <div class="grid grid-cols-2 gap-2 mt-3 pt-2 border-t border-slate-100">
-            <button onclick="addToCart(${item.id}, 'bag')" class="py-2 px-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-2xl text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
-              <i class="fa-solid fa-box text-xs"></i> Full Bag
-            </button>
-            <button onclick="addToCart(${item.id}, 'loose')" class="py-2 px-3 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-2xl text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
-              <i class="fa-solid fa-weight-scale text-xs"></i> Loose (Kg)
-            </button>
-          </div>
-
+        <!-- Touch-Friendly Dual POS Action Buttons -->
+        <div class="grid grid-cols-2 gap-2 mt-3 pt-2 border-t border-slate-100">
+          <button onclick="addToCart(${item.id}, 'bag')" class="py-2.5 px-3 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-bold rounded-2xl text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
+            <i class="fa-solid fa-box text-xs"></i> Full Bag
+          </button>
+          <button onclick="addToCart(${item.id}, 'loose')" class="py-2.5 px-3 bg-amber-500 hover:bg-amber-600 active:scale-95 text-slate-950 font-bold rounded-2xl text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
+            <i class="fa-solid fa-weight-scale text-xs"></i> Loose (Kg)
+          </button>
         </div>
 
       </div>
@@ -279,7 +340,7 @@ function addToCart(itemId, sellType) {
 
     if (existingIndex !== -1) {
       if (cart[existingIndex].qty + 1 > item.bagsStock) {
-        alert(`Only ${item.bagsStock} bags of ${item.name} available in godown.`);
+        alert(`Only ${item.bagsStock} bags of ${item.name} available in warehouse.`);
         return;
       }
       cart[existingIndex].qty += 1;
@@ -297,8 +358,7 @@ function addToCart(itemId, sellType) {
       });
     }
   } else {
-    // Loose Sell in Kg
-    let addQty = scaleWeight > 0 ? scaleWeight : 5; // default to 5kg or current weight on digital scale
+    let addQty = scaleWeight > 0 ? scaleWeight : 5;
 
     if (item.looseStockKg <= 0) {
       const askUnpack = confirm(`Counter loose stock for ${item.name} is empty (0 Kg). Would you like to unpack a 50Kg bag now?`);
@@ -326,6 +386,7 @@ function addToCart(itemId, sellType) {
   }
 
   renderCart();
+  updateMobileStickyCart();
 }
 
 function updateCartItemQty(index, newQty) {
@@ -334,6 +395,7 @@ function updateCartItemQty(index, newQty) {
   cart[index].qty = qty;
   cart[index].total = Math.round(qty * cart[index].rate);
   renderCart();
+  updateMobileStickyCart();
 }
 
 function updateCartItemRate(index, newRate) {
@@ -342,6 +404,7 @@ function updateCartItemRate(index, newRate) {
   cart[index].rate = rate;
   cart[index].total = Math.round(cart[index].qty * rate);
   renderCart();
+  updateMobileStickyCart();
 }
 
 function setScaleWeightToCart(index) {
@@ -352,16 +415,19 @@ function setScaleWeightToCart(index) {
   cart[index].qty = scaleWeight;
   cart[index].total = Math.round(scaleWeight * cart[index].rate);
   renderCart();
+  updateMobileStickyCart();
 }
 
 function removeCartItem(index) {
   cart.splice(index, 1);
   renderCart();
+  updateMobileStickyCart();
 }
 
 function clearCart() {
   cart = [];
   renderCart();
+  updateMobileStickyCart();
 }
 
 function renderCart() {
@@ -374,7 +440,7 @@ function renderCart() {
   } else {
     emptyEl.classList.add('hidden');
     listEl.innerHTML = cart.map((item, idx) => `
-      <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200 text-xs flex flex-col space-y-2">
+      <div class="bg-slate-50 p-2.5 rounded-2xl border border-slate-200 text-xs flex flex-col space-y-1.5 shadow-sm">
         <div class="flex justify-between items-start">
           <div>
             <div class="font-extrabold text-slate-900">${item.name}</div>
@@ -387,12 +453,12 @@ function renderCart() {
           </button>
         </div>
 
-        <div class="grid grid-cols-12 gap-2 items-center">
-          <div class="col-span-5 flex items-center gap-1.5">
-            <input type="number" step="${item.sellType === 'bag' ? '1' : '0.1'}" min="0.1" value="${item.qty}" onchange="updateCartItemQty(${idx}, this.value)" class="w-16 px-2 py-1 border border-slate-300 rounded-xl font-bold text-center text-xs">
+        <div class="grid grid-cols-12 gap-1.5 items-center">
+          <div class="col-span-5 flex items-center gap-1">
+            <input type="number" step="${item.sellType === 'bag' ? '1' : '0.1'}" min="0.1" value="${item.qty}" onchange="updateCartItemQty(${idx}, this.value)" class="w-16 px-1.5 py-1 border border-slate-300 rounded-xl font-bold text-center text-xs">
             <span class="text-[11px] text-slate-500 font-semibold">${item.sellType === 'bag' ? 'Bag' : 'Kg'}</span>
             ${item.sellType === 'loose' ? `
-              <button onclick="setScaleWeightToCart(${idx})" title="Take weight from electronic scale" class="p-1.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-xl text-xs font-bold">
+              <button onclick="setScaleWeightToCart(${idx})" title="Take weight from electronic scale" class="p-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-xl text-xs font-bold">
                 <i class="fa-solid fa-scale-balanced"></i>
               </button>
             ` : ''}
@@ -400,7 +466,7 @@ function renderCart() {
 
           <div class="col-span-4 flex items-center justify-end gap-1">
             <span class="text-[11px] text-slate-400 font-bold">@₹</span>
-            <input type="number" value="${item.rate}" onchange="updateCartItemRate(${idx}, this.value)" class="w-16 px-2 py-1 border border-slate-300 rounded-xl text-right font-extrabold text-xs">
+            <input type="number" value="${item.rate}" onchange="updateCartItemRate(${idx}, this.value)" class="w-16 px-1.5 py-1 border border-slate-300 rounded-xl text-right font-extrabold text-xs">
           </div>
 
           <div class="col-span-3 text-right font-black text-slate-900 text-sm">
@@ -412,6 +478,33 @@ function renderCart() {
   }
 
   calculateBillTotal();
+}
+
+function updateMobileStickyCart() {
+  const bar = document.getElementById('mobileStickyCartBar');
+  const countEl = document.getElementById('stickyCartItemCount');
+  const totalEl = document.getElementById('stickyCartTotal');
+  const mobCartCount = document.getElementById('mobCartCount');
+
+  const totalItems = cart.reduce((sum, item) => sum + 1, 0);
+  const subtotal = cart.reduce((sum, item) => sum + item.total, 0);
+  const discountInput = parseFloat(document.getElementById('billDiscount')?.value) || 0;
+  const net = Math.max(0, subtotal - discountInput);
+
+  if (mobCartCount) mobCartCount.innerText = totalItems;
+
+  if (countEl) countEl.innerText = totalItems;
+  if (totalEl) totalEl.innerText = `₹${net.toLocaleString('en-IN')}`;
+
+  if (bar) {
+    if (totalItems > 0 && currentTab === 'pos' && currentMobilePosView === 'catalog') {
+      bar.classList.remove('hidden');
+      bar.classList.add('flex');
+    } else {
+      bar.classList.add('hidden');
+      bar.classList.remove('flex');
+    }
+  }
 }
 
 function calculateBillTotal() {
@@ -430,6 +523,7 @@ function calculateBillTotal() {
   }
 
   calculateBillDue();
+  updateMobileStickyCart();
 }
 
 function calculateBillDue() {
@@ -459,9 +553,9 @@ function setPaymentMode(mode) {
     const btn = document.getElementById(`btn-pay-${m}`);
     if (btn) {
       if (m === mode) {
-        btn.className = 'pay-mode-btn py-2 rounded-xl font-bold border border-emerald-600 bg-emerald-600 text-white text-center shadow-sm transition';
+        btn.className = 'pay-mode-btn py-1.5 rounded-xl font-bold border border-emerald-600 bg-emerald-600 text-white text-center shadow-sm transition';
       } else {
-        btn.className = 'pay-mode-btn py-2 rounded-xl font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 text-center transition';
+        btn.className = 'pay-mode-btn py-1.5 rounded-xl font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 text-center transition';
       }
     }
   });
@@ -487,7 +581,7 @@ function setPaymentMode(mode) {
     paidInput.value = 0;
   } else if (mode === 'split') {
     paidBox.classList.remove('hidden');
-    paidLabel.innerText = "Cash/UPI Amount Received:";
+    paidLabel.innerText = "Cash/UPI Received:";
     paidInput.value = Math.floor(net / 2);
   }
 
@@ -540,9 +634,8 @@ async function submitBill() {
 
   const due = Math.max(0, netTotal - paidAmount);
 
-  // Restrict walk-in customer from taking credit
   if (due > 0 && customerId === 5) {
-    alert("Walk-in customers cannot make credit purchases. Please select or register a named regular customer above!");
+    alert("Walk-in customers cannot take credit purchases. Please select or add a named customer account!");
     return;
   }
 
@@ -577,17 +670,23 @@ async function submitBill() {
     document.getElementById('billDiscount').value = '0';
     document.getElementById('billNotes').value = '';
     renderCart();
+    updateMobileStickyCart();
     await fetchData();
+
+    // Switch back to catalog view on mobile after bill completion
+    if (window.innerWidth < 1024) {
+      switchMobilePosView('catalog');
+    }
 
     showReceiptModal(currentReceiptSale);
 
   } catch (err) {
-    alert("Server communication error: " + err.message);
+    alert("Server error: " + err.message);
   }
 }
 
 // ----------------------------------------------------
-// RECEIPT GENERATION & WHATSAPP SHARING
+// SALES RECEIPT & WHATSAPP
 // ----------------------------------------------------
 function showReceiptModal(sale) {
   const container = document.getElementById('printReceiptArea');
@@ -595,8 +694,9 @@ function showReceiptModal(sale) {
 
   container.innerHTML = `
     <div class="text-center border-b border-dashed border-slate-400 pb-2.5 mb-2.5">
-      <div class="font-black text-sm tracking-wide">🌾 SALIM TRADERS 🌾</div>
-      <div class="text-[11px] font-semibold text-slate-700">Grain Market, GT Road • Ph: +91 98765 43210</div>
+      <img src="/logo.jpg" alt="Salim Logo" class="w-12 h-12 mx-auto rounded-full object-contain mb-1 shadow-sm">
+      <div class="font-black text-sm tracking-wide text-slate-900">SALIM TRADERS</div>
+      <div class="text-[10px] font-semibold text-slate-600">Grain Market, GT Road • Ph: +91 98765 43210</div>
       <div class="text-[10px] text-slate-500">GSTIN: 07AAAAA0000A1Z5</div>
     </div>
 
@@ -657,7 +757,7 @@ function showReceiptModal(sale) {
       ` : ''}
     </div>
 
-    <div class="text-center border-t border-dashed border-slate-400 pt-2.5 mt-3 text-[10px] text-slate-500">
+    <div class="text-center border-t border-dashed border-slate-400 pt-2 mt-3 text-[10px] text-slate-500">
       Thank You! Visit Again • Return within 24 Hours
     </div>
   `;
@@ -702,42 +802,41 @@ function renderInventoryTable() {
     const isRice = item.category === 'rice';
     const totalKg = (item.bagsStock * item.packingKg) + item.looseStockKg;
     const isLow = item.bagsStock <= item.minAlertBags;
-    const defaultImage = isRice
-      ? "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=600&q=80"
-      : "https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=600&q=80";
+    const fallbackImage = isRice ? RICE_SVG_FALLBACK : WHEAT_SVG_FALLBACK;
+    const imageUrl = item.image || fallbackImage;
 
     return `
       <tr class="hover:bg-slate-50/80 transition-colors">
-        <td class="py-3.5 px-5">
+        <td class="py-3 px-4">
           <div class="flex items-center gap-3">
-            <img src="${item.image || defaultImage}" alt="${item.name}" class="w-11 h-11 rounded-2xl object-cover shadow-sm border border-slate-200" onerror="this.src='${defaultImage}'">
+            <img src="${imageUrl}" alt="${item.name}" class="w-10 h-10 rounded-xl object-cover shadow-sm border border-slate-200" onerror="this.onerror=null; this.src='${fallbackImage}'">
             <div>
               <div class="font-extrabold text-slate-900">${item.name}</div>
               <div class="text-[10px] text-slate-400 font-medium">${item.notes || 'Batch: ' + item.lotDate}</div>
             </div>
           </div>
         </td>
-        <td class="py-3.5 px-3">
-          <span class="text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full ${isRice ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900'}">
+        <td class="py-3 px-3">
+          <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full ${isRice ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900'}">
             ${isRice ? 'Rice' : 'Wheat'}
           </span>
         </td>
-        <td class="py-3.5 px-3 font-bold">${item.packingKg} Kg</td>
-        <td class="py-3.5 px-4 bg-emerald-50/40">
+        <td class="py-3 px-3 font-bold">${item.packingKg} Kg</td>
+        <td class="py-3 px-4 bg-emerald-50/40">
           <span class="text-sm font-black ${isLow ? 'text-rose-600' : 'text-slate-900'}">${item.bagsStock}</span>
           <span class="text-[10px] text-slate-500 font-semibold">Bags</span>
-          ${isLow ? '<span class="ml-1 text-[9px] bg-rose-200 text-rose-800 px-1.5 py-0.5 rounded-full font-black">Low</span>' : ''}
+          ${isLow ? '<span class="ml-1 text-[9px] bg-rose-200 text-rose-800 px-1 py-0.5 rounded-full font-black">Low</span>' : ''}
         </td>
-        <td class="py-3.5 px-4 bg-amber-50/40">
+        <td class="py-3 px-4 bg-amber-50/40">
           <span class="text-sm font-black text-emerald-800">${item.looseStockKg}</span>
           <span class="text-[10px] text-slate-500 font-semibold">Kg</span>
         </td>
-        <td class="py-3.5 px-3 font-extrabold text-slate-800">${totalKg.toLocaleString('en-IN')} Kg</td>
-        <td class="py-3.5 px-3 font-bold">₹${item.wholesaleRatePerBag}</td>
-        <td class="py-3.5 px-3 font-extrabold text-emerald-700">₹${item.retailRatePerKg}</td>
-        <td class="py-3.5 px-5 text-center">
-          <button onclick="openUnpackModal(${item.id})" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold rounded-xl text-xs shadow-sm transition">
-            <i class="fa-solid fa-box-open mr-1"></i> Unpack Bag
+        <td class="py-3 px-3 font-extrabold text-slate-800">${totalKg.toLocaleString('en-IN')} Kg</td>
+        <td class="py-3 px-3 font-bold">₹${item.wholesaleRatePerBag}</td>
+        <td class="py-3 px-3 font-extrabold text-emerald-700">₹${item.retailRatePerKg}</td>
+        <td class="py-3 px-4 text-center">
+          <button onclick="openUnpackModal(${item.id})" class="px-2.5 py-1 bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold rounded-xl text-xs shadow-sm transition">
+            <i class="fa-solid fa-box-open mr-1"></i> Unpack
           </button>
         </td>
       </tr>
@@ -750,7 +849,7 @@ function openUnpackModal(itemId) {
   if (!item) return;
 
   document.getElementById('unpackItemName').innerText = item.name;
-  document.getElementById('unpackItemDetails').innerText = `Bag Packing: ${item.packingKg} Kg | Warehouse: ${item.bagsStock} Bags | Loose Stock: ${item.looseStockKg} Kg`;
+  document.getElementById('unpackItemDetails').innerText = `Bag Packing: ${item.packingKg} Kg | Warehouse: ${item.bagsStock} Bags | Loose: ${item.looseStockKg} Kg`;
   
   const bagsInput = document.getElementById('unpackBagsInput');
   bagsInput.value = 1;
@@ -843,7 +942,7 @@ function renderLogs() {
       unpackList.innerHTML = '<p class="text-slate-400">No unpacking records</p>';
     } else {
       unpackList.innerHTML = appData.unpackLogs.map(l => `
-        <div class="bg-amber-50/50 p-2.5 rounded-2xl border border-amber-100 flex justify-between items-center text-xs">
+        <div class="bg-amber-50/50 p-2 rounded-2xl border border-amber-100 flex justify-between items-center text-xs">
           <div>
             <div class="font-bold text-slate-800">${l.itemName}</div>
             <div class="text-slate-500 text-[10px]">${l.date} • ${l.notes || ''}</div>
@@ -863,7 +962,7 @@ function renderLogs() {
       wastageList.innerHTML = '<p class="text-slate-400">No wastage records</p>';
     } else {
       wastageList.innerHTML = appData.wastageLogs.map(l => `
-        <div class="bg-slate-50 p-2.5 rounded-2xl border border-slate-200 flex justify-between items-center text-xs">
+        <div class="bg-slate-50 p-2 rounded-2xl border border-slate-200 flex justify-between items-center text-xs">
           <div>
             <div class="font-bold text-slate-800">${l.itemName}</div>
             <div class="text-slate-500 text-[10px]">${l.date} • ${l.reason}</div>
@@ -888,17 +987,17 @@ function renderCustomerList() {
   const list = appData.customers.filter(c => c.id !== 5 && (c.name.toLowerCase().includes(search) || c.phone.includes(search)));
 
   if (list.length === 0) {
-    container.innerHTML = '<div class="text-center py-8 text-slate-400 text-xs">No matching customer accounts found</div>';
+    container.innerHTML = '<div class="text-center py-6 text-slate-400 text-xs">No matching customer accounts found</div>';
     return;
   }
 
   container.innerHTML = list.map(c => {
     const isSelected = selectedCustomerIdForLedger === c.id;
     return `
-      <div onclick="selectCustomerForLedger(${c.id})" class="p-3.5 rounded-2xl border ${isSelected ? 'border-amber-500 bg-amber-50/70 shadow-md ring-2 ring-amber-400/30' : 'border-slate-200 bg-white hover:bg-slate-50'} cursor-pointer transition-all flex justify-between items-center">
+      <div onclick="selectCustomerForLedger(${c.id})" class="p-3 rounded-2xl border ${isSelected ? 'border-amber-500 bg-amber-50/70 shadow-sm ring-2 ring-amber-400/30' : 'border-slate-200 bg-white hover:bg-slate-50'} cursor-pointer transition-all flex justify-between items-center">
         <div>
           <div class="font-extrabold text-xs text-slate-900">${c.name}</div>
-          <div class="text-[10px] text-slate-500 font-medium mt-0.5"><i class="fa-solid fa-phone mr-1"></i>${c.phone} • ${c.address}</div>
+          <div class="text-[10px] text-slate-500 font-medium"><i class="fa-solid fa-phone mr-1"></i>${c.phone} • ${c.address}</div>
         </div>
         <div class="text-right">
           <span class="text-[10px] text-slate-400 font-medium block">Credit Balance:</span>
@@ -933,11 +1032,11 @@ function selectCustomerForLedger(custId) {
   } else {
     tbody.innerHTML = txns.map(t => `
       <tr class="hover:bg-slate-50">
-        <td class="p-2.5 text-slate-500 text-[11px]">${t.date}</td>
-        <td class="p-2.5 font-semibold text-slate-800">${t.description}</td>
-        <td class="p-2.5 text-right font-bold text-rose-600">${t.debit > 0 ? `+₹${t.debit.toLocaleString()}` : '-'}</td>
-        <td class="p-2.5 text-right font-bold text-emerald-600">${t.credit > 0 ? `-₹${t.credit.toLocaleString()}` : '-'}</td>
-        <td class="p-2.5 text-right font-black text-slate-900">₹${t.balanceAfter.toLocaleString()}</td>
+        <td class="p-2 text-slate-500 text-[11px]">${t.date}</td>
+        <td class="p-2 font-semibold text-slate-800">${t.description}</td>
+        <td class="p-2 text-right font-bold text-rose-600">${t.debit > 0 ? `+₹${t.debit.toLocaleString()}` : '-'}</td>
+        <td class="p-2 text-right font-bold text-emerald-600">${t.credit > 0 ? `-₹${t.credit.toLocaleString()}` : '-'}</td>
+        <td class="p-2 text-right font-black text-slate-900">₹${t.balanceAfter.toLocaleString()}</td>
       </tr>
     `).join('');
   }
@@ -1006,10 +1105,10 @@ function sendWhatsAppReminder() {
 
   let msg = `Dear *${customer.name}*,\n\n`;
   msg += `🌾 Greetings from *Salim Traders (Grain Market)*.\n`;
-  msg += `This is a gentle update that your current ledger outstanding balance is *₹${customer.currentBalance.toLocaleString('en-IN')}*.\n\n`;
-  msg += `Kindly arrange for payment clearance via UPI/Bank transfer or at the store at your convenience.\n`;
+  msg += `This is a gentle reminder that your current ledger outstanding balance is *₹${customer.currentBalance.toLocaleString('en-IN')}*.\n\n`;
+  msg += `Kindly arrange payment clearance via UPI/Bank transfer or at our store at your earliest convenience.\n`;
   msg += `For any inquiries, contact: +91 98765 43210\n\n`;
-  msg += `_Thank you for your valued partnership! - Salim Bhai_`;
+  msg += `_Thank you for your business! - Salim Bhai_`;
 
   const encoded = encodeURIComponent(msg);
   const phone = customer.phone && customer.phone.length >= 10 ? '91' + customer.phone.replace(/[^0-9]/g, '').slice(-10) : '';
@@ -1051,7 +1150,7 @@ async function submitNewCustomer() {
 }
 
 // ----------------------------------------------------
-// ADD NEW GRAIN VARIETY
+// ADD NEW VARIETY
 // ----------------------------------------------------
 async function submitNewItem() {
   const name = document.getElementById('newItemName').value;
@@ -1096,7 +1195,7 @@ async function submitNewItem() {
 }
 
 // ----------------------------------------------------
-// MANDI INWARD (STOCK PURCHASE)
+// MANDI INWARD
 // ----------------------------------------------------
 function renderInwardSelect() {
   const select = document.getElementById('inwardItemSelect');
@@ -1153,7 +1252,7 @@ async function submitInward() {
 }
 
 // ----------------------------------------------------
-// SALES INVOICE HISTORY
+// SALES INVOICES HISTORY
 // ----------------------------------------------------
 function renderSalesHistory() {
   const tbody = document.getElementById('salesHistoryTableBody');
@@ -1166,22 +1265,22 @@ function renderSalesHistory() {
 
   tbody.innerHTML = appData.sales.map(s => `
     <tr class="hover:bg-slate-50 transition-colors">
-      <td class="p-3.5 font-black text-slate-900">${s.billNo}</td>
-      <td class="p-3.5 text-[11px] text-slate-500 font-medium">${s.date}</td>
-      <td class="p-3.5 font-bold text-slate-800">${s.customerName}</td>
-      <td class="p-3.5 text-[11px] text-slate-600">
+      <td class="p-3 font-black text-slate-900">${s.billNo}</td>
+      <td class="p-3 text-[11px] text-slate-500 font-medium">${s.date}</td>
+      <td class="p-3 font-bold text-slate-800">${s.customerName}</td>
+      <td class="p-3 text-[11px] text-slate-600">
         ${s.items.map(it => `${it.name} (${it.qty} ${it.sellType === 'bag' ? 'Bag' : 'Kg'})`).join(', ')}
       </td>
-      <td class="p-3.5 text-right font-black text-slate-900">₹${s.netTotal.toLocaleString()}</td>
-      <td class="p-3.5 text-right font-bold text-emerald-700">₹${s.paidAmount.toLocaleString()}</td>
-      <td class="p-3.5 text-right font-bold text-rose-600">${s.dueAmount > 0 ? `₹${s.dueAmount.toLocaleString()}` : '-'}</td>
-      <td class="p-3.5 text-center">
-        <span class="text-[10px] px-2.5 py-0.5 rounded-full font-bold ${s.paymentMode === 'cash' ? 'bg-emerald-100 text-emerald-800' : s.paymentMode === 'upi' ? 'bg-sky-100 text-sky-800' : s.paymentMode === 'udhar' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800'}">
+      <td class="p-3 text-right font-black text-slate-900">₹${s.netTotal.toLocaleString()}</td>
+      <td class="p-3 text-right font-bold text-emerald-700">₹${s.paidAmount.toLocaleString()}</td>
+      <td class="p-3 text-right font-bold text-rose-600">${s.dueAmount > 0 ? `₹${s.dueAmount.toLocaleString()}` : '-'}</td>
+      <td class="p-3 text-center">
+        <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${s.paymentMode === 'cash' ? 'bg-emerald-100 text-emerald-800' : s.paymentMode === 'upi' ? 'bg-sky-100 text-sky-800' : s.paymentMode === 'udhar' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800'}">
           ${s.paymentDetails}
         </span>
       </td>
-      <td class="p-3.5 text-center">
-        <button onclick="reprintBill(${s.id})" class="px-3 py-1 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition">
+      <td class="p-3 text-center">
+        <button onclick="reprintBill(${s.id})" class="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition">
           <i class="fa-solid fa-receipt mr-1"></i> Slip
         </button>
       </td>

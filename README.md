@@ -1,56 +1,55 @@
-# 🌾 Salim Traders ERP - Rice & Wheat Commodity Management System
+# 🌾 Salim Traders ERP - Dual-Unit Grain Inventory & POS System
 
-A modern, high-speed ERP and Point-of-Sale (POS) application tailored specifically for Grain, Rice, and Wheat wholesalers and retailers.
+A production-ready Enterprise Resource Planning (ERP), Point of Sale (POS), and Dual-Unit Inventory Management platform built specifically for Wholesale & Retail Grain (Rice & Wheat) Commodity Traders.
 
-![Salim Traders ERP](https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=1200&q=80)
+![Salim Traders Logo](/public/logo.jpg)
 
-## 🚀 Key Features
+## 🚀 Key Business Features
 
-- **Dual-Unit Inventory (Bags + Loose Kg):** Track sealed warehouse bags (25kg, 50kg) and counter retail stock in Kg simultaneously.
-- **1-Click "Unpack Bag" (बोरी खोलो):** Automatically transfers sealed bags into loose counter stock.
-- **Digital Weighing Scale Integration:** Live electronic scale simulator with quick presets (1kg, 2kg, 5kg, 10kg, 25kg, 50kg).
-- **Automatic Dual-Rate Pricing:** Auto-applies wholesale pricing for full bags and retail pricing for loose kilograms.
-- **Customer Credit Ledger (Khata):** Full passbook transaction ledger for hotels, caterers, and regular clients.
-- **WhatsApp Invoices & Payment Reminders:** 1-click formatted invoice sharing and polite payment follow-ups via WhatsApp.
-- **Moisture & Spillage Loss Management:** Record natural grain shrinkage and drying adjustments without messing up accounting books.
-- **Mandi Purchase Inward:** Record fresh truck consignments from mandi agents and rice mills.
+1. **Dual-Unit Grain Inventory Management:**
+   - Tracks warehouse stock in **Sealed Bags (Bags/कट्टे)** and retail store stock in **Loose Weight (Kg)** simultaneously.
+   - **One-Click "Unpack Bag"**: Converts 1 or more warehouse bags (e.g. 50Kg) instantly into counter loose stock.
+   - **Moisture & Natural Shrinkage Loss Audit**: Record weight shrinkage from evaporation or dust cleaning without messing up general ledger books.
+
+2. **Smart POS & Billing Counter:**
+   - **Electronic Weighing Scale Simulator**: Real-time scale readings with quick presets (1kg, 2kg, 5kg, 10kg, 25kg, 50kg) or live scale tare/zero.
+   - **Automatic Dual Pricing**: Automatically switches between Wholesale Rate (for full bags) and Retail Rate (for loose per Kg).
+   - **Flexible Payment Methods**: Cash, UPI/QR, Credit/Khata, or Split Payments.
+   - **Thermal Receipt & Instant WhatsApp Invoice Sharing**.
+
+3. **Customer Credit Ledger (Khata & Dues):**
+   - Customer accounts for Hotels, Caterers, and Retailers with credit limits and running balances.
+   - Double-entry ledger passbook statement.
+   - One-click polite WhatsApp payment reminder generator.
+
+4. **100% Mobile Responsive:**
+   - Seamless touch layout with mobile bottom sticky cart and quick checkout.
 
 ---
 
-## 🛠️ Tech Stack
+## 🛠️ Tech Stack & Setup
 
-- **Backend:** Node.js, Express.js
-- **Frontend:** Vanilla HTML5, Tailwind CSS, Plus Jakarta Sans, FontAwesome
-- **Data Persistence:** JSON atomic datastore (Zero configuration required)
+- **Backend**: Node.js & Express.js
+- **Frontend**: Responsive HTML5, Tailwind CSS, FontAwesome, Plus Jakarta Sans
+- **Storage**: Persistent JSON database (`data.json`)
 
----
-
-## 📦 Local Installation
+### Local Installation
 
 ```bash
-# Clone the repository
 git clone https://github.com/Arsh-codes14/salim-traders-erp.git
 cd salim-traders-erp
-
-# Install dependencies
 npm install
-
-# Start local server
 npm start
 ```
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
-## 🌐 Deploy to Render (render.com)
+## ☁️ Deploy to Render in 1 Click
 
-1. Push this repository to your GitHub account (`Arsh-codes14/salim-traders-erp`).
-2. Go to [Render.com Dashboard](https://dashboard.render.com).
-3. Click **New +** > **Web Service**.
-4. Connect your GitHub repository `salim-traders-erp`.
-5. Configure the service:
-   - **Environment:** `Node`
-   - **Build Command:** `npm install`
-   - **Start Command:** `npm start`
-   - **Plan:** `Free`
-6. Click **Deploy Web Service**. Render will assign a live public URL (e.g. `https://salim-traders-erp.onrender.com`).
+1. Create a new Web Service on [Render](https://render.com).
+2. Connect your GitHub repository (`salim-traders-erp`).
+3. Set:
+   - **Build Command**: `npm install`
+   - **Start Command**: `node server.js`
+4. Click **Deploy Web Service**!
