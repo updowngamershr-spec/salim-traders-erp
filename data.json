@@ -1,0 +1,369 @@
+{
+  "storeInfo": {
+    "name": "Salim Traders",
+    "tagline": "Wholesale & Retail Rice & Wheat Trading Co.",
+    "address": "Shop No. 14, New Grain Market, GT Road",
+    "phone": "+91 98765 43210",
+    "gstin": "07AAAAA0000A1Z5",
+    "owner": "Salim Bhai"
+  },
+  "items": [
+    {
+      "id": 1,
+      "name": "Basmati 1121 Steam Rice",
+      "varietyCode": "RICE-1121-STM",
+      "category": "rice",
+      "image": "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=600&q=80",
+      "packingKg": 50,
+      "bagsStock": 45,
+      "looseStockKg": 35,
+      "wholesaleRatePerBag": 4250,
+      "wholesaleRatePerKg": 85,
+      "retailRatePerKg": 95,
+      "costPricePerBag": 3900,
+      "minAlertBags": 10,
+      "lotDate": "2026-10-15",
+      "notes": "Premium extra-long grain, ideal for Biryani"
+    },
+    {
+      "id": 2,
+      "name": "1509 Basmati Raw Rice",
+      "varietyCode": "RICE-1509-RAW",
+      "category": "rice",
+      "image": "https://images.unsplash.com/photo-1536304929831-ee1ca9d44906?auto=format&fit=crop&w=600&q=80",
+      "packingKg": 50,
+      "bagsStock": 28,
+      "looseStockKg": 10,
+      "wholesaleRatePerBag": 3500,
+      "wholesaleRatePerKg": 70,
+      "retailRatePerKg": 78,
+      "costPricePerBag": 3200,
+      "minAlertBags": 8,
+      "lotDate": "2026-11-01",
+      "notes": "Daily meal fragrant long grain"
+    },
+    {
+      "id": 3,
+      "name": "Golden Sella Parboiled Rice",
+      "varietyCode": "RICE-SELLA-GLD",
+      "category": "rice",
+      "image": "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=600&q=80",
+      "packingKg": 50,
+      "bagsStock": 18,
+      "looseStockKg": 15,
+      "wholesaleRatePerBag": 3600,
+      "wholesaleRatePerKg": 72,
+      "retailRatePerKg": 80,
+      "costPricePerBag": 3300,
+      "minAlertBags": 10,
+      "lotDate": "2026-09-20",
+      "notes": "High demand in catering & grand events"
+    },
+    {
+      "id": 4,
+      "name": "Sona Masoori Rice (South Special)",
+      "varietyCode": "RICE-SONA-MAS",
+      "category": "rice",
+      "image": "https://images.unsplash.com/photo-1568254183919-78a4f43a2877?auto=format&fit=crop&w=600&q=80",
+      "packingKg": 25,
+      "bagsStock": 65,
+      "looseStockKg": 18,
+      "wholesaleRatePerBag": 1300,
+      "wholesaleRatePerKg": 52,
+      "retailRatePerKg": 58,
+      "costPricePerBag": 1180,
+      "minAlertBags": 15,
+      "lotDate": "2026-11-10",
+      "notes": "Light, aromatic, lightweight daily rice"
+    },
+    {
+      "id": 5,
+      "name": "Broken / Kanki Rice (Tukda)",
+      "varietyCode": "RICE-BRK-KANKI",
+      "category": "rice",
+      "image": "https://images.unsplash.com/photo-1596797038530-2c107229654b?auto=format&fit=crop&w=600&q=80",
+      "packingKg": 50,
+      "bagsStock": 32,
+      "looseStockKg": 45,
+      "wholesaleRatePerBag": 1500,
+      "wholesaleRatePerKg": 30,
+      "retailRatePerKg": 35,
+      "costPricePerBag": 1350,
+      "minAlertBags": 8,
+      "lotDate": "2026-10-28",
+      "notes": "For Idli, Dosa batter & flour mills"
+    },
+    {
+      "id": 6,
+      "name": "MP Sharbati Premium Golden Wheat",
+      "varietyCode": "WHEAT-SHAR-MP",
+      "category": "wheat",
+      "image": "https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=600&q=80",
+      "packingKg": 50,
+      "bagsStock": 50,
+      "looseStockKg": 40,
+      "wholesaleRatePerBag": 2150,
+      "wholesaleRatePerKg": 43,
+      "retailRatePerKg": 48,
+      "costPricePerBag": 1950,
+      "minAlertBags": 12,
+      "lotDate": "2026-11-05",
+      "notes": "Sehore golden pearl wheat, softest chapatis"
+    },
+    {
+      "id": 7,
+      "name": "Sihor Lokwan Quality Wheat",
+      "varietyCode": "WHEAT-LOK-SIHOR",
+      "category": "wheat",
+      "image": "https://images.unsplash.com/photo-1543257580-7269da773bf5?auto=format&fit=crop&w=600&q=80",
+      "packingKg": 50,
+      "bagsStock": 75,
+      "looseStockKg": 55,
+      "wholesaleRatePerBag": 1700,
+      "wholesaleRatePerKg": 34,
+      "retailRatePerKg": 38,
+      "costPricePerBag": 1520,
+      "minAlertBags": 15,
+      "lotDate": "2026-10-10",
+      "notes": "Top-selling wheat for household rotis"
+    },
+    {
+      "id": 8,
+      "name": "Desi 147 Whole Grain Wheat",
+      "varietyCode": "WHEAT-DESI-147",
+      "category": "wheat",
+      "image": "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80",
+      "packingKg": 50,
+      "bagsStock": 40,
+      "looseStockKg": 25,
+      "wholesaleRatePerBag": 1800,
+      "wholesaleRatePerKg": 36,
+      "retailRatePerKg": 40,
+      "costPricePerBag": 1620,
+      "minAlertBags": 10,
+      "lotDate": "2026-11-12",
+      "notes": "High fiber traditional stone-ground wheat"
+    },
+    {
+      "id": 9,
+      "name": "Chakki Mill Standard Wheat",
+      "varietyCode": "WHEAT-CHAKKI-STD",
+      "category": "wheat",
+      "image": "https://images.unsplash.com/photo-1607672632458-9eb56696346b?auto=format&fit=crop&w=600&q=80",
+      "packingKg": 50,
+      "bagsStock": 85,
+      "looseStockKg": 70,
+      "wholesaleRatePerBag": 1450,
+      "wholesaleRatePerKg": 29,
+      "retailRatePerKg": 33,
+      "costPricePerBag": 1320,
+      "minAlertBags": 20,
+      "lotDate": "2026-11-18",
+      "notes": "High volume supply for commercial flour mills & hotels"
+    }
+  ],
+  "customers": [
+    {
+      "id": 1,
+      "name": "Rafiq Bhai (Al-Madina Hotel)",
+      "phone": "9876543210",
+      "address": "Railway Station Road",
+      "creditLimit": 50000,
+      "currentBalance": 18500,
+      "type": "Hotel"
+    },
+    {
+      "id": 2,
+      "name": "Rajesh Sharma (Sharma Caterers)",
+      "phone": "9823456789",
+      "address": "Civil Lines, Lane 3",
+      "creditLimit": 75000,
+      "currentBalance": 32000,
+      "type": "Caterer"
+    },
+    {
+      "id": 3,
+      "name": "Gupta Ji Kirana Store",
+      "phone": "9812345678",
+      "address": "Vegetable Market Chowk",
+      "creditLimit": 30000,
+      "currentBalance": 8400,
+      "type": "Retailer"
+    },
+    {
+      "id": 4,
+      "name": "Imran Khan (Regular House Account)",
+      "phone": "9898765432",
+      "address": "Ward No. 4, Main Gate",
+      "creditLimit": 5000,
+      "currentBalance": 1200,
+      "type": "Regular"
+    },
+    {
+      "id": 5,
+      "name": "Walk-in Counter Customer",
+      "phone": "-",
+      "address": "Store Counter",
+      "creditLimit": 0,
+      "currentBalance": 0,
+      "type": "Cash"
+    }
+  ],
+  "sales": [
+    {
+      "id": 1795879686497,
+      "billNo": "ST-103",
+      "date": "Nov 28, 2026, 8:58 PM",
+      "customerId": 2,
+      "customerName": "Rajesh Sharma (Sharma Caterers)",
+      "customerPhone": "9823456789",
+      "items": [
+        {
+          "itemId": 2,
+          "name": "1509 Basmati Raw Rice",
+          "sellType": "loose",
+          "packingKg": 50,
+          "qty": 10,
+          "unit": "Kg",
+          "rate": 78,
+          "total": 780
+        }
+      ],
+      "subtotal": 780,
+      "discount": 0,
+      "netTotal": 780,
+      "paidAmount": 780,
+      "paymentMode": "upi",
+      "paymentDetails": "UPI / Online",
+      "dueAmount": 0,
+      "notes": ""
+    },
+    {
+      "id": 101,
+      "billNo": "ST-2026-101",
+      "date": "2026-11-28 11:30 AM",
+      "customerId": 1,
+      "customerName": "Rafiq Bhai (Al-Madina Hotel)",
+      "customerPhone": "9876543210",
+      "items": [
+        {
+          "itemId": 1,
+          "name": "Basmati 1121 Steam Rice",
+          "sellType": "bag",
+          "qty": 2,
+          "unit": "Bag (50kg)",
+          "rate": 4250,
+          "total": 8500
+        },
+        {
+          "itemId": 9,
+          "name": "Chakki Mill Standard Wheat",
+          "sellType": "bag",
+          "qty": 4,
+          "unit": "Bag (50kg)",
+          "rate": 1450,
+          "total": 5800
+        }
+      ],
+      "subtotal": 14300,
+      "discount": 300,
+      "netTotal": 14000,
+      "paidAmount": 5000,
+      "paymentMode": "split",
+      "paymentDetails": "₹5,000 Cash + ₹9,000 Credit/Khata",
+      "dueAmount": 9000,
+      "notes": "Hotel bulk order delivery"
+    },
+    {
+      "id": 102,
+      "billNo": "ST-2026-102",
+      "date": "2026-11-28 02:15 PM",
+      "customerId": 5,
+      "customerName": "Walk-in Counter Customer",
+      "customerPhone": "-",
+      "items": [
+        {
+          "itemId": 6,
+          "name": "MP Sharbati Premium Golden Wheat",
+          "sellType": "loose",
+          "qty": 15,
+          "unit": "Kg",
+          "rate": 48,
+          "total": 720
+        },
+        {
+          "itemId": 2,
+          "name": "1509 Basmati Raw Rice",
+          "sellType": "loose",
+          "qty": 5,
+          "unit": "Kg",
+          "rate": 78,
+          "total": 390
+        }
+      ],
+      "subtotal": 1110,
+      "discount": 10,
+      "netTotal": 1100,
+      "paidAmount": 1100,
+      "paymentMode": "upi",
+      "paymentDetails": "UPI / PhonePe",
+      "dueAmount": 0,
+      "notes": "Counter sale"
+    }
+  ],
+  "customerTransactions": [
+    {
+      "id": 1,
+      "customerId": 1,
+      "date": "2026-11-28 11:30 AM",
+      "type": "sale",
+      "billNo": "ST-2026-101",
+      "description": "Invoice #ST-2026-101 Credit Due",
+      "debit": 9000,
+      "credit": 0,
+      "balanceAfter": 18500
+    },
+    {
+      "id": 2,
+      "customerId": 2,
+      "date": "2026-11-27 04:40 PM",
+      "type": "payment",
+      "billNo": "-",
+      "description": "Catering payment via Google Pay (GPay)",
+      "debit": 0,
+      "credit": 15000,
+      "balanceAfter": 32000
+    }
+  ],
+  "unpackLogs": [
+    {
+      "id": 1,
+      "date": "2026-11-28 09:30 AM",
+      "itemId": 1,
+      "itemName": "Basmati 1121 Steam Rice",
+      "bagsUnpacked": 1,
+      "kgAdded": 50,
+      "notes": "Unpacked 1 bag for counter retail"
+    },
+    {
+      "id": 2,
+      "date": "2026-11-28 10:00 AM",
+      "itemId": 6,
+      "itemName": "MP Sharbati Premium Golden Wheat",
+      "bagsUnpacked": 1,
+      "kgAdded": 50,
+      "notes": "Unpacked 1 bag for loose weighing"
+    }
+  ],
+  "wastageLogs": [
+    {
+      "id": 1,
+      "date": "2026-11-25 06:00 PM",
+      "itemId": 7,
+      "itemName": "Sihor Lokwan Quality Wheat",
+      "kgWasted": 3.5,
+      "reason": "Moisture evaporation & dust screening loss",
+      "notes": "Monthly inventory physical audit"
+    }
+  ]
+}

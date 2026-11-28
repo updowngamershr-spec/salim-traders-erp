@@ -1,0 +1,1211 @@
+// Salim Traders ERP - Modern Frontend Engine (English & Rounded UI)
+let appData = {
+  storeInfo: {},
+  items: [],
+  customers: [],
+  sales: [],
+  customerTransactions: [],
+  unpackLogs: [],
+  wastageLogs: []
+};
+
+let currentTab = 'pos';
+let currentCategory = 'all';
+let cart = [];
+let currentPaymentMode = 'cash';
+let scaleWeight = 0.00;
+let selectedCustomerIdForLedger = null;
+let currentReceiptSale = null;
+
+// Initialize on Load
+document.addEventListener('DOMContentLoaded', () => {
+  fetchData();
+  startClock();
+});
+
+function startClock() {
+  const update = () => {
+    const now = new Date();
+    const str = now.toLocaleString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: true
+    });
+    const el = document.getElementById('liveClock');
+    if (el) el.innerText = str;
+  };
+  update();
+  setInterval(update, 1000);
+}
+
+async function fetchData() {
+  try {
+    const res = await fetch('/api/data');
+    appData = await res.json();
+    renderAll();
+  } catch (err) {
+    console.error('Error fetching ERP data:', err);
+  }
+}
+
+function renderAll() {
+  updateHeaderMetrics();
+  renderItemsGrid();
+  renderCustomerSelect();
+  renderInventoryTable();
+  renderLogs();
+  renderCustomerList();
+  renderSalesHistory();
+  renderInwardSelect();
+  renderWastageSelect();
+}
+
+// ----------------------------------------------------
+// TAB SWITCHING
+// ----------------------------------------------------
+function switchTab(tabId) {
+  currentTab = tabId;
+  const tabs = ['pos', 'inventory', 'khata', 'inward', 'history'];
+  tabs.forEach(t => {
+    const view = document.getElementById(`view-${t}`);
+    const btn = document.getElementById(`tab-${t}`);
+    if (view && btn) {
+      if (t === tabId) {
+        view.classList.remove('hidden');
+        view.classList.add('flex');
+        btn.className = 'tab-btn px-5 py-2.5 rounded-2xl font-bold text-sm flex items-center gap-2.5 bg-amber-500 text-slate-950 transition-all shadow-md';
+      } else {
+        view.classList.add('hidden');
+        view.classList.remove('flex');
+        btn.className = 'tab-btn px-5 py-2.5 rounded-2xl font-semibold text-sm flex items-center gap-2.5 text-slate-300 hover:text-white hover:bg-slate-800/80 transition-all';
+      }
+    }
+  });
+
+  if (tabId === 'khata' && !selectedCustomerIdForLedger && appData.customers.length > 0) {
+    selectCustomerForLedger(appData.customers[0].id);
+  }
+}
+
+// ----------------------------------------------------
+// HEADER SUMMARY METRICS
+// ----------------------------------------------------
+function updateHeaderMetrics() {
+  let todayTotal = 0;
+  if (appData.sales) {
+    appData.sales.forEach(s => {
+      todayTotal += (s.netTotal || 0);
+    });
+  }
+  document.getElementById('headerTodaySales').innerText = `₹${todayTotal.toLocaleString('en-IN')}`;
+
+  let totalUdhar = 0;
+  let lowStockCount = 0;
+  if (appData.customers) {
+    appData.customers.forEach(c => {
+      totalUdhar += (c.currentBalance || 0);
+    });
+  }
+  document.getElementById('headerTotalUdhar').innerText = `₹${totalUdhar.toLocaleString('en-IN')}`;
+
+  if (appData.items) {
+    appData.items.forEach(i => {
+      if (i.bagsStock <= i.minAlertBags) lowStockCount++;
+    });
+  }
+  const badge = document.getElementById('lowStockBadge');
+  if (lowStockCount > 0) {
+    badge.classList.remove('hidden');
+    badge.innerText = `${lowStockCount} Low Alert`;
+  } else {
+    badge.classList.add('hidden');
+  }
+}
+
+// ----------------------------------------------------
+// DIGITAL WEIGHING SCALE LOGIC
+// ----------------------------------------------------
+function setScaleWeight(kg) {
+  scaleWeight = parseFloat(kg);
+  updateScaleDisplay();
+}
+
+function resetScale() {
+  scaleWeight = 0.00;
+  updateScaleDisplay();
+}
+
+function updateScaleDisplay() {
+  const el = document.getElementById('scaleDisplay');
+  if (el) {
+    el.innerHTML = `${scaleWeight.toFixed(3)} <span class="text-base font-normal text-slate-400">Kg</span>`;
+  }
+}
+
+// ----------------------------------------------------
+// PRODUCT CATALOG WITH REAL GRAIN PHOTOS
+// ----------------------------------------------------
+function filterCategory(cat) {
+  currentCategory = cat;
+  const cats = ['all', 'rice', 'wheat'];
+  cats.forEach(c => {
+    const btn = document.getElementById(`btn-cat-${c}`);
+    if (btn) {
+      if (c === cat) {
+        btn.className = 'cat-filter-btn px-4 py-2 rounded-2xl text-xs font-extrabold bg-amber-500 text-slate-950 transition shadow-sm';
+      } else {
+        btn.className = 'cat-filter-btn px-4 py-2 rounded-2xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+      }
+    }
+  });
+  renderItemsGrid();
+}
+
+function renderItemsGrid() {
+  const container = document.getElementById('itemsGrid');
+  if (!container) return;
+
+  const searchTerm = (document.getElementById('itemSearchInput')?.value || '').toLowerCase();
+  
+  const filtered = appData.items.filter(item => {
+    const matchesCat = (currentCategory === 'all' || item.category === currentCategory);
+    const matchesSearch = item.name.toLowerCase().includes(searchTerm) || (item.notes && item.notes.toLowerCase().includes(searchTerm));
+    return matchesCat && matchesSearch;
+  });
+
+  if (filtered.length === 0) {
+    container.innerHTML = `
+      <div class="col-span-2 py-16 text-center text-slate-400">
+        <div class="w-14 h-14 mx-auto rounded-3xl bg-slate-100 flex items-center justify-center text-2xl mb-2 text-slate-300">
+          <i class="fa-solid fa-wheat-awn-circle-exclamation"></i>
+        </div>
+        <p class="text-xs font-bold">No grain varieties found</p>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = filtered.map(item => {
+    const isRice = item.category === 'rice';
+    const isLow = item.bagsStock <= item.minAlertBags;
+    const defaultImage = isRice
+      ? "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=600&q=80"
+      : "https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=600&q=80";
+    const imageUrl = item.image || defaultImage;
+
+    return `
+      <div class="grain-card bg-white rounded-3xl border ${isLow ? 'border-amber-300 bg-amber-50/15' : 'border-slate-200/80'} shadow-sm flex flex-col justify-between overflow-hidden">
+        
+        <!-- Grain Photo & Badges -->
+        <div class="relative h-32 w-full overflow-hidden bg-slate-100">
+          <img src="${imageUrl}" alt="${item.name}" class="w-full h-full object-cover transition duration-300 hover:scale-105" onerror="this.src='${defaultImage}'">
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent"></div>
+          
+          <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+            <span class="text-[10px] font-extrabold uppercase tracking-wide px-2.5 py-1 rounded-full shadow-sm backdrop-blur-md ${isRice ? 'bg-amber-500/90 text-slate-950' : 'bg-emerald-600/90 text-white'}">
+              ${isRice ? '🌾 Rice' : '🌱 Wheat'} (${item.packingKg}Kg Bag)
+            </span>
+          </div>
+
+          ${isLow ? `
+            <div class="absolute top-2.5 right-2.5">
+              <span class="text-[10px] bg-rose-600 text-white font-extrabold px-2 py-0.5 rounded-full shadow-sm">
+                ⚠️ Low Stock
+              </span>
+            </div>
+          ` : ''}
+
+          <div class="absolute bottom-2 left-3 right-3 text-white">
+            <div class="text-[10px] text-amber-300 font-semibold uppercase tracking-wider">${item.varietyCode || (isRice ? 'RICE' : 'WHEAT')}</div>
+            <h4 class="font-bold text-sm leading-tight text-white line-clamp-1" title="${item.name}">${item.name}</h4>
+          </div>
+        </div>
+
+        <div class="p-4 flex flex-col flex-grow justify-between">
+          
+          <!-- Stock Metrics (Bags vs Loose) -->
+          <div class="grid grid-cols-2 gap-2 my-1 p-2.5 bg-slate-50 rounded-2xl border border-slate-100 text-xs">
+            <div>
+              <span class="text-slate-400 block text-[10px] font-medium">Godown Sealed:</span>
+              <strong class="text-slate-900 text-sm font-extrabold">${item.bagsStock}</strong> <span class="text-[11px] font-semibold text-slate-500">Bags</span>
+            </div>
+            <div>
+              <span class="text-slate-400 block text-[10px] font-medium">Counter Loose:</span>
+              <strong class="text-emerald-700 text-sm font-extrabold">${item.looseStockKg}</strong> <span class="text-[11px] font-semibold text-slate-500">Kg</span>
+            </div>
+          </div>
+
+          <!-- Price Display -->
+          <div class="flex justify-between items-center text-xs py-1.5 border-t border-slate-100">
+            <span class="text-slate-500 text-[11px]">Wholesale: <strong class="text-slate-900 font-bold">₹${item.wholesaleRatePerBag}</strong>/bag</span>
+            <span class="text-slate-500 text-[11px]">Retail: <strong class="text-emerald-700 font-extrabold text-sm">₹${item.retailRatePerKg}</strong>/kg</span>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="grid grid-cols-2 gap-2 mt-3 pt-2 border-t border-slate-100">
+            <button onclick="addToCart(${item.id}, 'bag')" class="py-2 px-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-2xl text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
+              <i class="fa-solid fa-box text-xs"></i> Full Bag
+            </button>
+            <button onclick="addToCart(${item.id}, 'loose')" class="py-2 px-3 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-2xl text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
+              <i class="fa-solid fa-weight-scale text-xs"></i> Loose (Kg)
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+    `;
+  }).join('');
+}
+
+// ----------------------------------------------------
+// POS CART OPERATIONS
+// ----------------------------------------------------
+function addToCart(itemId, sellType) {
+  const item = appData.items.find(i => i.id === itemId);
+  if (!item) return;
+
+  const existingIndex = cart.findIndex(c => c.itemId === itemId && c.sellType === sellType);
+
+  if (sellType === 'bag') {
+    if (item.bagsStock <= 0) {
+      alert(`Warehouse stock for ${item.name} is currently 0 bags.`);
+      return;
+    }
+
+    if (existingIndex !== -1) {
+      if (cart[existingIndex].qty + 1 > item.bagsStock) {
+        alert(`Only ${item.bagsStock} bags of ${item.name} available in godown.`);
+        return;
+      }
+      cart[existingIndex].qty += 1;
+      cart[existingIndex].total = cart[existingIndex].qty * cart[existingIndex].rate;
+    } else {
+      cart.push({
+        itemId: item.id,
+        name: item.name,
+        sellType: 'bag',
+        packingKg: item.packingKg,
+        qty: 1,
+        unit: `Bag (${item.packingKg}kg)`,
+        rate: item.wholesaleRatePerBag,
+        total: item.wholesaleRatePerBag
+      });
+    }
+  } else {
+    // Loose Sell in Kg
+    let addQty = scaleWeight > 0 ? scaleWeight : 5; // default to 5kg or current weight on digital scale
+
+    if (item.looseStockKg <= 0) {
+      const askUnpack = confirm(`Counter loose stock for ${item.name} is empty (0 Kg). Would you like to unpack a 50Kg bag now?`);
+      if (askUnpack) {
+        openUnpackModal(item.id);
+      }
+      return;
+    }
+
+    if (existingIndex !== -1) {
+      cart[existingIndex].qty += addQty;
+      cart[existingIndex].total = Math.round(cart[existingIndex].qty * cart[existingIndex].rate);
+    } else {
+      cart.push({
+        itemId: item.id,
+        name: item.name,
+        sellType: 'loose',
+        packingKg: item.packingKg,
+        qty: addQty,
+        unit: 'Kg',
+        rate: item.retailRatePerKg,
+        total: Math.round(addQty * item.retailRatePerKg)
+      });
+    }
+  }
+
+  renderCart();
+}
+
+function updateCartItemQty(index, newQty) {
+  const qty = parseFloat(newQty);
+  if (isNaN(qty) || qty <= 0) return;
+  cart[index].qty = qty;
+  cart[index].total = Math.round(qty * cart[index].rate);
+  renderCart();
+}
+
+function updateCartItemRate(index, newRate) {
+  const rate = parseFloat(newRate);
+  if (isNaN(rate) || rate < 0) return;
+  cart[index].rate = rate;
+  cart[index].total = Math.round(cart[index].qty * rate);
+  renderCart();
+}
+
+function setScaleWeightToCart(index) {
+  if (scaleWeight <= 0) {
+    alert("Digital scale is at 0.000 Kg! Place grain on scale first.");
+    return;
+  }
+  cart[index].qty = scaleWeight;
+  cart[index].total = Math.round(scaleWeight * cart[index].rate);
+  renderCart();
+}
+
+function removeCartItem(index) {
+  cart.splice(index, 1);
+  renderCart();
+}
+
+function clearCart() {
+  cart = [];
+  renderCart();
+}
+
+function renderCart() {
+  const emptyEl = document.getElementById('cartEmptyState');
+  const listEl = document.getElementById('cartItemsList');
+
+  if (cart.length === 0) {
+    emptyEl.classList.remove('hidden');
+    listEl.innerHTML = '';
+  } else {
+    emptyEl.classList.add('hidden');
+    listEl.innerHTML = cart.map((item, idx) => `
+      <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200 text-xs flex flex-col space-y-2">
+        <div class="flex justify-between items-start">
+          <div>
+            <div class="font-extrabold text-slate-900">${item.name}</div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${item.sellType === 'bag' ? 'bg-slate-900 text-white' : 'bg-amber-100 text-amber-900'}">
+              ${item.sellType === 'bag' ? '📦 Sealed Bag' : '⚖️ Loose Weight'}
+            </span>
+          </div>
+          <button onclick="removeCartItem(${idx})" class="text-rose-500 hover:text-rose-700 p-1">
+            <i class="fa-solid fa-trash-can text-xs"></i>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-12 gap-2 items-center">
+          <div class="col-span-5 flex items-center gap-1.5">
+            <input type="number" step="${item.sellType === 'bag' ? '1' : '0.1'}" min="0.1" value="${item.qty}" onchange="updateCartItemQty(${idx}, this.value)" class="w-16 px-2 py-1 border border-slate-300 rounded-xl font-bold text-center text-xs">
+            <span class="text-[11px] text-slate-500 font-semibold">${item.sellType === 'bag' ? 'Bag' : 'Kg'}</span>
+            ${item.sellType === 'loose' ? `
+              <button onclick="setScaleWeightToCart(${idx})" title="Take weight from electronic scale" class="p-1.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-xl text-xs font-bold">
+                <i class="fa-solid fa-scale-balanced"></i>
+              </button>
+            ` : ''}
+          </div>
+
+          <div class="col-span-4 flex items-center justify-end gap-1">
+            <span class="text-[11px] text-slate-400 font-bold">@₹</span>
+            <input type="number" value="${item.rate}" onchange="updateCartItemRate(${idx}, this.value)" class="w-16 px-2 py-1 border border-slate-300 rounded-xl text-right font-extrabold text-xs">
+          </div>
+
+          <div class="col-span-3 text-right font-black text-slate-900 text-sm">
+            ₹${item.total.toLocaleString()}
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  calculateBillTotal();
+}
+
+function calculateBillTotal() {
+  const subtotal = cart.reduce((sum, item) => sum + item.total, 0);
+  const discountInput = parseFloat(document.getElementById('billDiscount').value) || 0;
+  const net = Math.max(0, subtotal - discountInput);
+
+  document.getElementById('billSubtotal').innerText = `₹${subtotal.toLocaleString('en-IN')}`;
+  document.getElementById('billNetTotal').innerText = `₹${net.toLocaleString('en-IN')}`;
+
+  const paidInput = document.getElementById('billPaidAmount');
+  if (currentPaymentMode === 'cash' || currentPaymentMode === 'upi') {
+    paidInput.value = net;
+  } else if (currentPaymentMode === 'udhar') {
+    paidInput.value = 0;
+  }
+
+  calculateBillDue();
+}
+
+function calculateBillDue() {
+  const subtotal = cart.reduce((sum, item) => sum + item.total, 0);
+  const discountInput = parseFloat(document.getElementById('billDiscount').value) || 0;
+  const net = Math.max(0, subtotal - discountInput);
+  const paid = parseFloat(document.getElementById('billPaidAmount').value) || 0;
+
+  const due = Math.max(0, net - paid);
+  const dueBox = document.getElementById('dueAmountBox');
+  const dueTotal = document.getElementById('billDueTotal');
+
+  if (due > 0) {
+    dueBox.classList.remove('hidden');
+    dueBox.classList.add('flex');
+    dueTotal.innerText = `₹${due.toLocaleString('en-IN')}`;
+  } else {
+    dueBox.classList.add('hidden');
+    dueBox.classList.remove('flex');
+  }
+}
+
+function setPaymentMode(mode) {
+  currentPaymentMode = mode;
+  const modes = ['cash', 'upi', 'udhar', 'split'];
+  modes.forEach(m => {
+    const btn = document.getElementById(`btn-pay-${m}`);
+    if (btn) {
+      if (m === mode) {
+        btn.className = 'pay-mode-btn py-2 rounded-xl font-bold border border-emerald-600 bg-emerald-600 text-white text-center shadow-sm transition';
+      } else {
+        btn.className = 'pay-mode-btn py-2 rounded-xl font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 text-center transition';
+      }
+    }
+  });
+
+  const paidBox = document.getElementById('paidAmountBox');
+  const paidLabel = document.getElementById('paidAmountLabel');
+  const paidInput = document.getElementById('billPaidAmount');
+
+  const subtotal = cart.reduce((sum, item) => sum + item.total, 0);
+  const discountInput = parseFloat(document.getElementById('billDiscount').value) || 0;
+  const net = Math.max(0, subtotal - discountInput);
+
+  if (mode === 'cash') {
+    paidBox.classList.remove('hidden');
+    paidLabel.innerText = "Cash Amount Paid:";
+    paidInput.value = net;
+  } else if (mode === 'upi') {
+    paidBox.classList.remove('hidden');
+    paidLabel.innerText = "UPI / Online Paid:";
+    paidInput.value = net;
+  } else if (mode === 'udhar') {
+    paidBox.classList.add('hidden');
+    paidInput.value = 0;
+  } else if (mode === 'split') {
+    paidBox.classList.remove('hidden');
+    paidLabel.innerText = "Cash/UPI Amount Received:";
+    paidInput.value = Math.floor(net / 2);
+  }
+
+  calculateBillDue();
+}
+
+function renderCustomerSelect() {
+  const select = document.getElementById('cartCustomerSelect');
+  if (!select) return;
+
+  select.innerHTML = appData.customers.map(c => `
+    <option value="${c.id}">${c.name} ${c.currentBalance > 0 ? `(Credit: ₹${c.currentBalance.toLocaleString()})` : ''}</option>
+  `).join('');
+
+  onCustomerChange();
+}
+
+function onCustomerChange() {
+  const select = document.getElementById('cartCustomerSelect');
+  const custId = parseInt(select.value);
+  const customer = appData.customers.find(c => c.id === custId);
+  const bar = document.getElementById('customerInfoBar');
+
+  if (customer && customer.id !== 5) {
+    bar.classList.remove('hidden');
+    bar.classList.add('flex');
+    document.getElementById('custPhoneText').innerText = customer.phone;
+    document.getElementById('custDueText').innerText = `₹${customer.currentBalance.toLocaleString('en-IN')}`;
+  } else {
+    bar.classList.add('hidden');
+    bar.classList.remove('flex');
+  }
+}
+
+async function submitBill() {
+  if (cart.length === 0) {
+    alert("Please add at least one rice or wheat item to the invoice!");
+    return;
+  }
+
+  const custSelect = document.getElementById('cartCustomerSelect');
+  const customerId = parseInt(custSelect.value);
+  const customer = appData.customers.find(c => c.id === customerId);
+
+  const subtotal = cart.reduce((sum, item) => sum + item.total, 0);
+  const discount = parseFloat(document.getElementById('billDiscount').value) || 0;
+  const netTotal = Math.max(0, subtotal - discount);
+  const paidAmount = parseFloat(document.getElementById('billPaidAmount').value) || 0;
+  const notes = document.getElementById('billNotes').value;
+
+  const due = Math.max(0, netTotal - paidAmount);
+
+  // Restrict walk-in customer from taking credit
+  if (due > 0 && customerId === 5) {
+    alert("Walk-in customers cannot make credit purchases. Please select or register a named regular customer above!");
+    return;
+  }
+
+  const payload = {
+    customerId,
+    customerName: customer ? customer.name : "Walk-in Customer",
+    customerPhone: customer ? customer.phone : "-",
+    items: cart,
+    subtotal,
+    discount,
+    netTotal,
+    paidAmount,
+    paymentMode: currentPaymentMode,
+    notes
+  };
+
+  try {
+    const res = await fetch('/api/sales', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      alert("Error saving invoice: " + (data.error || "Unknown"));
+      return;
+    }
+
+    currentReceiptSale = data.sale;
+    cart = [];
+    document.getElementById('billDiscount').value = '0';
+    document.getElementById('billNotes').value = '';
+    renderCart();
+    await fetchData();
+
+    showReceiptModal(currentReceiptSale);
+
+  } catch (err) {
+    alert("Server communication error: " + err.message);
+  }
+}
+
+// ----------------------------------------------------
+// RECEIPT GENERATION & WHATSAPP SHARING
+// ----------------------------------------------------
+function showReceiptModal(sale) {
+  const container = document.getElementById('printReceiptArea');
+  const isUdhar = sale.dueAmount > 0;
+
+  container.innerHTML = `
+    <div class="text-center border-b border-dashed border-slate-400 pb-2.5 mb-2.5">
+      <div class="font-black text-sm tracking-wide">🌾 SALIM TRADERS 🌾</div>
+      <div class="text-[11px] font-semibold text-slate-700">Grain Market, GT Road • Ph: +91 98765 43210</div>
+      <div class="text-[10px] text-slate-500">GSTIN: 07AAAAA0000A1Z5</div>
+    </div>
+
+    <div class="flex justify-between text-[11px] border-b border-dashed border-slate-300 pb-1 mb-1 font-semibold">
+      <span>Bill #: <strong>${sale.billNo}</strong></span>
+      <span>${sale.date}</span>
+    </div>
+
+    <div class="text-[11px] border-b border-dashed border-slate-300 pb-1.5 mb-2">
+      Customer: <strong>${sale.customerName}</strong> (${sale.customerPhone})
+    </div>
+
+    <table class="w-full text-left text-[11px] border-b border-dashed border-slate-400 pb-1 mb-2">
+      <thead>
+        <tr class="border-b border-slate-300 font-bold">
+          <th>Item Variety</th>
+          <th class="text-center">Qty</th>
+          <th class="text-right">Rate</th>
+          <th class="text-right">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${sale.items.map(it => `
+          <tr>
+            <td class="py-1 font-medium">${it.name}</td>
+            <td class="text-center font-bold">${it.qty} ${it.sellType === 'bag' ? 'Bag' : 'Kg'}</td>
+            <td class="text-right">₹${it.rate}</td>
+            <td class="text-right font-black">₹${it.total.toLocaleString()}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+
+    <div class="space-y-1 text-[11px]">
+      <div class="flex justify-between">
+        <span>Subtotal:</span>
+        <span class="font-semibold">₹${sale.subtotal.toLocaleString()}</span>
+      </div>
+      ${sale.discount > 0 ? `
+        <div class="flex justify-between text-slate-600">
+          <span>Discount:</span>
+          <span>-₹${sale.discount.toLocaleString()}</span>
+        </div>
+      ` : ''}
+      <div class="flex justify-between font-black text-sm border-t border-slate-300 pt-1.5 text-slate-900">
+        <span>Net Total:</span>
+        <span>₹${sale.netTotal.toLocaleString()}</span>
+      </div>
+      <div class="flex justify-between text-emerald-800 font-bold">
+        <span>Paid (${sale.paymentDetails}):</span>
+        <span>₹${sale.paidAmount.toLocaleString()}</span>
+      </div>
+      ${isUdhar ? `
+        <div class="flex justify-between text-rose-700 font-black border-t border-dashed border-rose-300 pt-1.5">
+          <span>Credit Due:</span>
+          <span>₹${sale.dueAmount.toLocaleString()}</span>
+        </div>
+      ` : ''}
+    </div>
+
+    <div class="text-center border-t border-dashed border-slate-400 pt-2.5 mt-3 text-[10px] text-slate-500">
+      Thank You! Visit Again • Return within 24 Hours
+    </div>
+  `;
+
+  openModal('receiptModal');
+}
+
+function shareWhatsAppReceipt() {
+  if (!currentReceiptSale) return;
+  const s = currentReceiptSale;
+
+  let msg = `*🌾 SALIM TRADERS - SALES INVOICE 🌾*\n`;
+  msg += `Invoice #: ${s.billNo}\n`;
+  msg += `Date: ${s.date}\n`;
+  msg += `Customer: ${s.customerName}\n`;
+  msg += `--------------------------------\n`;
+  s.items.forEach(it => {
+    msg += `• ${it.name} - ${it.qty} ${it.sellType === 'bag' ? 'Bag' : 'Kg'} @ ₹${it.rate} = ₹${it.total.toLocaleString()}\n`;
+  });
+  msg += `--------------------------------\n`;
+  msg += `*Net Total:* ₹${s.netTotal.toLocaleString()}\n`;
+  msg += `*Amount Paid:* ₹${s.paidAmount.toLocaleString()} (${s.paymentDetails})\n`;
+  if (s.dueAmount > 0) {
+    msg += `*Remaining Credit Due:* ₹${s.dueAmount.toLocaleString()} ⚠️\n`;
+  }
+  msg += `\n_Thank you for your business! Salim Traders, Main Mandi, Phone: +91 98765 43210_`;
+
+  const encoded = encodeURIComponent(msg);
+  const phone = s.customerPhone && s.customerPhone.length >= 10 ? '91' + s.customerPhone.replace(/[^0-9]/g, '').slice(-10) : '';
+  const url = phone ? `https://wa.me/${phone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+  window.open(url, '_blank');
+}
+
+// ----------------------------------------------------
+// INVENTORY DUAL-UNIT LOGIC
+// ----------------------------------------------------
+function renderInventoryTable() {
+  const tbody = document.getElementById('inventoryTableBody');
+  if (!tbody) return;
+
+  tbody.innerHTML = appData.items.map(item => {
+    const isRice = item.category === 'rice';
+    const totalKg = (item.bagsStock * item.packingKg) + item.looseStockKg;
+    const isLow = item.bagsStock <= item.minAlertBags;
+    const defaultImage = isRice
+      ? "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=600&q=80"
+      : "https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=600&q=80";
+
+    return `
+      <tr class="hover:bg-slate-50/80 transition-colors">
+        <td class="py-3.5 px-5">
+          <div class="flex items-center gap-3">
+            <img src="${item.image || defaultImage}" alt="${item.name}" class="w-11 h-11 rounded-2xl object-cover shadow-sm border border-slate-200" onerror="this.src='${defaultImage}'">
+            <div>
+              <div class="font-extrabold text-slate-900">${item.name}</div>
+              <div class="text-[10px] text-slate-400 font-medium">${item.notes || 'Batch: ' + item.lotDate}</div>
+            </div>
+          </div>
+        </td>
+        <td class="py-3.5 px-3">
+          <span class="text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full ${isRice ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900'}">
+            ${isRice ? 'Rice' : 'Wheat'}
+          </span>
+        </td>
+        <td class="py-3.5 px-3 font-bold">${item.packingKg} Kg</td>
+        <td class="py-3.5 px-4 bg-emerald-50/40">
+          <span class="text-sm font-black ${isLow ? 'text-rose-600' : 'text-slate-900'}">${item.bagsStock}</span>
+          <span class="text-[10px] text-slate-500 font-semibold">Bags</span>
+          ${isLow ? '<span class="ml-1 text-[9px] bg-rose-200 text-rose-800 px-1.5 py-0.5 rounded-full font-black">Low</span>' : ''}
+        </td>
+        <td class="py-3.5 px-4 bg-amber-50/40">
+          <span class="text-sm font-black text-emerald-800">${item.looseStockKg}</span>
+          <span class="text-[10px] text-slate-500 font-semibold">Kg</span>
+        </td>
+        <td class="py-3.5 px-3 font-extrabold text-slate-800">${totalKg.toLocaleString('en-IN')} Kg</td>
+        <td class="py-3.5 px-3 font-bold">₹${item.wholesaleRatePerBag}</td>
+        <td class="py-3.5 px-3 font-extrabold text-emerald-700">₹${item.retailRatePerKg}</td>
+        <td class="py-3.5 px-5 text-center">
+          <button onclick="openUnpackModal(${item.id})" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold rounded-xl text-xs shadow-sm transition">
+            <i class="fa-solid fa-box-open mr-1"></i> Unpack Bag
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function openUnpackModal(itemId) {
+  const item = appData.items.find(i => i.id === itemId);
+  if (!item) return;
+
+  document.getElementById('unpackItemName').innerText = item.name;
+  document.getElementById('unpackItemDetails').innerText = `Bag Packing: ${item.packingKg} Kg | Warehouse: ${item.bagsStock} Bags | Loose Stock: ${item.looseStockKg} Kg`;
+  
+  const bagsInput = document.getElementById('unpackBagsInput');
+  bagsInput.value = 1;
+  bagsInput.dataset.itemId = item.id;
+  bagsInput.dataset.packingKg = item.packingKg;
+
+  const updateCalc = () => {
+    const val = parseInt(bagsInput.value) || 1;
+    document.getElementById('unpackCalcKg').innerText = `${val * item.packingKg} Kg`;
+  };
+
+  bagsInput.oninput = updateCalc;
+  updateCalc();
+
+  openModal('unpackModal');
+}
+
+async function submitUnpack() {
+  const bagsInput = document.getElementById('unpackBagsInput');
+  const itemId = parseInt(bagsInput.dataset.itemId);
+  const bagsCount = parseInt(bagsInput.value) || 1;
+  const notes = document.getElementById('unpackNotesInput').value;
+
+  try {
+    const res = await fetch('/api/inventory/unpack', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ itemId, bagsCount, notes })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      alert("Error: " + (data.error || "Cannot unpack"));
+      return;
+    }
+
+    closeModal('unpackModal');
+    alert(data.message);
+    await fetchData();
+  } catch (err) {
+    alert("Server error: " + err.message);
+  }
+}
+
+// ----------------------------------------------------
+// RECORD WASTAGE / MOISTURE
+// ----------------------------------------------------
+function renderWastageSelect() {
+  const select = document.getElementById('wastageItemSelect');
+  if (!select) return;
+  select.innerHTML = appData.items.map(i => `
+    <option value="${i.id}">${i.name} (Loose stock: ${i.looseStockKg} Kg)</option>
+  `).join('');
+}
+
+async function submitWastage() {
+  const itemId = parseInt(document.getElementById('wastageItemSelect').value);
+  const kgWasted = parseFloat(document.getElementById('wastageKgInput').value) || 0;
+  const reason = document.getElementById('wastageReasonSelect').value;
+
+  if (kgWasted <= 0) {
+    alert("Please enter the weight lost in Kg");
+    return;
+  }
+
+  try {
+    const res = await fetch('/api/inventory/wastage', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ itemId, kgWasted, reason })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      alert("Error: " + (data.error || "Failed"));
+      return;
+    }
+
+    closeModal('wastageModal');
+    document.getElementById('wastageKgInput').value = '';
+    alert(data.message);
+    await fetchData();
+  } catch (err) {
+    alert("Error: " + err.message);
+  }
+}
+
+function renderLogs() {
+  const unpackList = document.getElementById('unpackLogsList');
+  if (unpackList) {
+    if (appData.unpackLogs.length === 0) {
+      unpackList.innerHTML = '<p class="text-slate-400">No unpacking records</p>';
+    } else {
+      unpackList.innerHTML = appData.unpackLogs.map(l => `
+        <div class="bg-amber-50/50 p-2.5 rounded-2xl border border-amber-100 flex justify-between items-center text-xs">
+          <div>
+            <div class="font-bold text-slate-800">${l.itemName}</div>
+            <div class="text-slate-500 text-[10px]">${l.date} • ${l.notes || ''}</div>
+          </div>
+          <div class="text-right">
+            <span class="font-extrabold text-amber-900">${l.bagsUnpacked} Bag Unpacked</span>
+            <div class="text-emerald-700 text-[10px] font-bold">+${l.kgAdded} Kg Loose</div>
+          </div>
+        </div>
+      `).join('');
+    }
+  }
+
+  const wastageList = document.getElementById('wastageLogsList');
+  if (wastageList) {
+    if (appData.wastageLogs.length === 0) {
+      wastageList.innerHTML = '<p class="text-slate-400">No wastage records</p>';
+    } else {
+      wastageList.innerHTML = appData.wastageLogs.map(l => `
+        <div class="bg-slate-50 p-2.5 rounded-2xl border border-slate-200 flex justify-between items-center text-xs">
+          <div>
+            <div class="font-bold text-slate-800">${l.itemName}</div>
+            <div class="text-slate-500 text-[10px]">${l.date} • ${l.reason}</div>
+          </div>
+          <div class="text-right">
+            <span class="font-black text-rose-600">-${l.kgWasted} Kg</span>
+          </div>
+        </div>
+      `).join('');
+    }
+  }
+}
+
+// ----------------------------------------------------
+// CUSTOMER KHATA / CREDIT LEDGER
+// ----------------------------------------------------
+function renderCustomerList() {
+  const container = document.getElementById('customerCardsContainer');
+  if (!container) return;
+
+  const search = (document.getElementById('customerSearchInput')?.value || '').toLowerCase();
+  const list = appData.customers.filter(c => c.id !== 5 && (c.name.toLowerCase().includes(search) || c.phone.includes(search)));
+
+  if (list.length === 0) {
+    container.innerHTML = '<div class="text-center py-8 text-slate-400 text-xs">No matching customer accounts found</div>';
+    return;
+  }
+
+  container.innerHTML = list.map(c => {
+    const isSelected = selectedCustomerIdForLedger === c.id;
+    return `
+      <div onclick="selectCustomerForLedger(${c.id})" class="p-3.5 rounded-2xl border ${isSelected ? 'border-amber-500 bg-amber-50/70 shadow-md ring-2 ring-amber-400/30' : 'border-slate-200 bg-white hover:bg-slate-50'} cursor-pointer transition-all flex justify-between items-center">
+        <div>
+          <div class="font-extrabold text-xs text-slate-900">${c.name}</div>
+          <div class="text-[10px] text-slate-500 font-medium mt-0.5"><i class="fa-solid fa-phone mr-1"></i>${c.phone} • ${c.address}</div>
+        </div>
+        <div class="text-right">
+          <span class="text-[10px] text-slate-400 font-medium block">Credit Balance:</span>
+          <span class="font-black text-xs ${c.currentBalance > 0 ? 'text-rose-600' : 'text-emerald-600'}">₹${c.currentBalance.toLocaleString('en-IN')}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function selectCustomerForLedger(custId) {
+  selectedCustomerIdForLedger = custId;
+  renderCustomerList();
+
+  const customer = appData.customers.find(c => c.id === custId);
+  if (!customer) return;
+
+  document.getElementById('customerStatementEmpty').classList.add('hidden');
+  const area = document.getElementById('customerStatementArea');
+  area.classList.remove('hidden');
+  area.classList.add('flex');
+
+  document.getElementById('statementCustName').innerText = customer.name;
+  document.getElementById('statementCustMeta').innerText = `Phone: ${customer.phone} • Address: ${customer.address} • Credit Limit: ₹${customer.creditLimit.toLocaleString()}`;
+  document.getElementById('statementCustBalance').innerText = `₹${customer.currentBalance.toLocaleString('en-IN')}`;
+
+  const tbody = document.getElementById('statementTableBody');
+  const txns = appData.customerTransactions.filter(t => t.customerId === custId);
+
+  if (txns.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-400">No past transactions found</td></tr>';
+  } else {
+    tbody.innerHTML = txns.map(t => `
+      <tr class="hover:bg-slate-50">
+        <td class="p-2.5 text-slate-500 text-[11px]">${t.date}</td>
+        <td class="p-2.5 font-semibold text-slate-800">${t.description}</td>
+        <td class="p-2.5 text-right font-bold text-rose-600">${t.debit > 0 ? `+₹${t.debit.toLocaleString()}` : '-'}</td>
+        <td class="p-2.5 text-right font-bold text-emerald-600">${t.credit > 0 ? `-₹${t.credit.toLocaleString()}` : '-'}</td>
+        <td class="p-2.5 text-right font-black text-slate-900">₹${t.balanceAfter.toLocaleString()}</td>
+      </tr>
+    `).join('');
+  }
+}
+
+function openPaymentModalForSelected() {
+  if (!selectedCustomerIdForLedger) return;
+  const customer = appData.customers.find(c => c.id === selectedCustomerIdForLedger);
+  if (!customer) return;
+
+  document.getElementById('payModalCustName').innerText = customer.name;
+  document.getElementById('payModalCustBalance').innerText = `Current Due Balance: ₹${customer.currentBalance.toLocaleString('en-IN')}`;
+  document.getElementById('payModalAmount').value = customer.currentBalance > 0 ? customer.currentBalance : '';
+
+  openModal('paymentModal');
+}
+
+async function submitCustomerPayment() {
+  if (!selectedCustomerIdForLedger) return;
+  const amount = parseFloat(document.getElementById('payModalAmount').value);
+  const paymentMode = document.getElementById('payModalMode').value;
+  const notes = document.getElementById('payModalNotes').value;
+
+  if (!amount || amount <= 0) {
+    alert("Please enter a valid amount");
+    return;
+  }
+
+  try {
+    const res = await fetch('/api/customers/payment', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        customerId: selectedCustomerIdForLedger,
+        amount,
+        paymentMode,
+        notes
+      })
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      alert("Error: " + (data.error || "Payment recording failed"));
+      return;
+    }
+
+    closeModal('paymentModal');
+    alert(data.message);
+    await fetchData();
+    selectCustomerForLedger(selectedCustomerIdForLedger);
+
+  } catch (err) {
+    alert("Server error: " + err.message);
+  }
+}
+
+function sendWhatsAppReminder() {
+  if (!selectedCustomerIdForLedger) return;
+  const customer = appData.customers.find(c => c.id === selectedCustomerIdForLedger);
+  if (!customer) return;
+
+  if (customer.currentBalance <= 0) {
+    alert(`${customer.name} has no outstanding balance!`);
+    return;
+  }
+
+  let msg = `Dear *${customer.name}*,\n\n`;
+  msg += `🌾 Greetings from *Salim Traders (Grain Market)*.\n`;
+  msg += `This is a gentle update that your current ledger outstanding balance is *₹${customer.currentBalance.toLocaleString('en-IN')}*.\n\n`;
+  msg += `Kindly arrange for payment clearance via UPI/Bank transfer or at the store at your convenience.\n`;
+  msg += `For any inquiries, contact: +91 98765 43210\n\n`;
+  msg += `_Thank you for your valued partnership! - Salim Bhai_`;
+
+  const encoded = encodeURIComponent(msg);
+  const phone = customer.phone && customer.phone.length >= 10 ? '91' + customer.phone.replace(/[^0-9]/g, '').slice(-10) : '';
+  const url = phone ? `https://wa.me/${phone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+  window.open(url, '_blank');
+}
+
+async function submitNewCustomer() {
+  const name = document.getElementById('custNameInput').value;
+  const phone = document.getElementById('custPhoneInput').value;
+  const address = document.getElementById('custAddressInput').value;
+  const creditLimit = document.getElementById('custCreditLimitInput').value;
+  const type = document.getElementById('custTypeInput').value;
+
+  if (!name.trim()) {
+    alert("Please enter customer name");
+    return;
+  }
+
+  try {
+    const res = await fetch('/api/customers', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, phone, address, creditLimit, type })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      alert("Error adding customer");
+      return;
+    }
+
+    closeModal('addCustomerModal');
+    alert(`Customer account for '${name}' opened successfully!`);
+    await fetchData();
+    selectCustomerForLedger(data.customer.id);
+  } catch (err) {
+    alert("Error: " + err.message);
+  }
+}
+
+// ----------------------------------------------------
+// ADD NEW GRAIN VARIETY
+// ----------------------------------------------------
+async function submitNewItem() {
+  const name = document.getElementById('newItemName').value;
+  const category = document.getElementById('newItemCategory').value;
+  const packingKg = document.getElementById('newItemPacking').value;
+  const bagsStock = document.getElementById('newItemBags').value;
+  const looseStockKg = document.getElementById('newItemLoose').value;
+  const wholesaleRatePerBag = document.getElementById('newItemWholesaleBag').value;
+  const retailRatePerKg = document.getElementById('newItemRetailKg').value;
+
+  if (!name.trim()) {
+    alert("Please enter variety name");
+    return;
+  }
+
+  try {
+    const res = await fetch('/api/inventory/item', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name,
+        category,
+        packingKg,
+        bagsStock,
+        looseStockKg,
+        wholesaleRatePerBag,
+        retailRatePerKg
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      alert("Error adding item");
+      return;
+    }
+
+    closeModal('addItemModal');
+    alert(`Variety '${name}' successfully added to inventory!`);
+    await fetchData();
+  } catch (err) {
+    alert("Error: " + err.message);
+  }
+}
+
+// ----------------------------------------------------
+// MANDI INWARD (STOCK PURCHASE)
+// ----------------------------------------------------
+function renderInwardSelect() {
+  const select = document.getElementById('inwardItemSelect');
+  if (!select) return;
+  select.innerHTML = appData.items.map(i => `
+    <option value="${i.id}">${i.name} (Current warehouse: ${i.bagsStock} Bags)</option>
+  `).join('');
+}
+
+async function submitInward() {
+  const itemId = parseInt(document.getElementById('inwardItemSelect').value);
+  const bagsInward = parseInt(document.getElementById('inwardBagsCount').value);
+  const supplierName = document.getElementById('inwardSupplier').value;
+  const vehicleNo = document.getElementById('inwardVehicle').value;
+  const ratePerBag = document.getElementById('inwardRate').value;
+  const notes = document.getElementById('inwardNotes').value;
+
+  if (!bagsInward || bagsInward <= 0) {
+    alert("Please enter number of bags");
+    return;
+  }
+
+  try {
+    const res = await fetch('/api/inventory/inward', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        itemId,
+        bagsInward,
+        supplierName,
+        vehicleNo,
+        ratePerBag,
+        notes
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      alert("Error receiving consignment");
+      return;
+    }
+
+    document.getElementById('inwardBagsCount').value = '';
+    document.getElementById('inwardSupplier').value = '';
+    document.getElementById('inwardVehicle').value = '';
+    document.getElementById('inwardRate').value = '';
+    document.getElementById('inwardNotes').value = '';
+
+    alert(data.message);
+    await fetchData();
+    switchTab('inventory');
+  } catch (err) {
+    alert("Error: " + err.message);
+  }
+}
+
+// ----------------------------------------------------
+// SALES INVOICE HISTORY
+// ----------------------------------------------------
+function renderSalesHistory() {
+  const tbody = document.getElementById('salesHistoryTableBody');
+  if (!tbody) return;
+
+  if (!appData.sales || appData.sales.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="9" class="p-8 text-center text-slate-400">No sales transactions logged yet</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = appData.sales.map(s => `
+    <tr class="hover:bg-slate-50 transition-colors">
+      <td class="p-3.5 font-black text-slate-900">${s.billNo}</td>
+      <td class="p-3.5 text-[11px] text-slate-500 font-medium">${s.date}</td>
+      <td class="p-3.5 font-bold text-slate-800">${s.customerName}</td>
+      <td class="p-3.5 text-[11px] text-slate-600">
+        ${s.items.map(it => `${it.name} (${it.qty} ${it.sellType === 'bag' ? 'Bag' : 'Kg'})`).join(', ')}
+      </td>
+      <td class="p-3.5 text-right font-black text-slate-900">₹${s.netTotal.toLocaleString()}</td>
+      <td class="p-3.5 text-right font-bold text-emerald-700">₹${s.paidAmount.toLocaleString()}</td>
+      <td class="p-3.5 text-right font-bold text-rose-600">${s.dueAmount > 0 ? `₹${s.dueAmount.toLocaleString()}` : '-'}</td>
+      <td class="p-3.5 text-center">
+        <span class="text-[10px] px-2.5 py-0.5 rounded-full font-bold ${s.paymentMode === 'cash' ? 'bg-emerald-100 text-emerald-800' : s.paymentMode === 'upi' ? 'bg-sky-100 text-sky-800' : s.paymentMode === 'udhar' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800'}">
+          ${s.paymentDetails}
+        </span>
+      </td>
+      <td class="p-3.5 text-center">
+        <button onclick="reprintBill(${s.id})" class="px-3 py-1 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition">
+          <i class="fa-solid fa-receipt mr-1"></i> Slip
+        </button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function reprintBill(saleId) {
+  const sale = appData.sales.find(s => s.id === saleId);
+  if (sale) {
+    currentReceiptSale = sale;
+    showReceiptModal(sale);
+  }
+}
+
+// ----------------------------------------------------
+// MODAL CONTROLLERS
+// ----------------------------------------------------
+function openModal(id) {
+  const m = document.getElementById(id);
+  if (m) m.classList.remove('hidden');
+}
+
+function closeModal(id) {
+  const m = document.getElementById(id);
+  if (m) m.classList.add('hidden');
+}
