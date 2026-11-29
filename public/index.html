@@ -242,9 +242,15 @@
               </button>
             </div>
 
-            <div class="relative w-full sm:w-60">
-              <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-              <input type="text" id="itemSearchInput" oninput="renderItemsGrid()" placeholder="Search variety..." class="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs font-medium focus:ring-2 focus:ring-amber-500">
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+              <div class="relative flex-grow sm:w-56">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+                <input type="text" id="itemSearchInput" oninput="renderItemsGrid()" placeholder="Search variety..." class="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs font-medium focus:ring-2 focus:ring-amber-500">
+              </div>
+              <button onclick="openModal('addItemModal')" class="px-3.5 py-1.5 bg-amber-500 hover:bg-amber-600 active:scale-95 text-slate-950 font-extrabold rounded-xl text-xs flex items-center gap-1.5 shadow-sm whitespace-nowrap transition">
+                <i class="fa-solid fa-circle-plus"></i>
+                <span>+ Add Product</span>
+              </button>
             </div>
           </div>
 
@@ -286,9 +292,22 @@
                 <!-- Populated by JS -->
               </select>
 
-              <div id="customerInfoBar" class="hidden text-xs text-slate-600 flex justify-between items-center bg-white p-2 rounded-xl border border-amber-200">
-                <span>Phone: <strong id="custPhoneText" class="text-slate-800">-</strong></span>
-                <span class="text-rose-600 font-bold">Credit Due: <strong id="custDueText">₹0</strong></span>
+              <div id="customerInfoBar" class="hidden flex-col bg-white p-3 rounded-2xl border border-amber-200 shadow-sm space-y-2">
+                <div class="flex justify-between items-center text-xs">
+                  <span class="text-slate-600 font-medium"><i class="fa-solid fa-phone mr-1 text-slate-400"></i><strong id="custPhoneText" class="text-slate-800">-</strong></span>
+                  <span class="text-slate-500 font-medium">Credit Limit: <strong id="custLimitText" class="text-slate-700">₹0</strong></span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 pt-1.5 border-t border-slate-100 text-xs">
+                  <div class="bg-slate-50 p-2 rounded-xl border border-slate-100">
+                    <span class="text-slate-400 block text-[10px] font-bold uppercase tracking-wider">Current Due (वर्तमान):</span>
+                    <strong id="custDueText" class="text-rose-600 font-black text-sm">₹0</strong>
+                  </div>
+                  <div class="bg-amber-50 p-2 rounded-xl border border-amber-200">
+                    <span class="text-amber-900 block text-[10px] font-black uppercase tracking-wider">Balance After Sale:</span>
+                    <strong id="custPostSaleDueText" class="text-rose-700 font-black text-sm">₹0</strong>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -900,31 +919,61 @@
     </div>
   </div>
 
-  <!-- 5. ADD ITEM MODAL -->
+  <!-- 5. ADD ITEM / PRODUCT MODAL (WITH IMAGE UPLOAD) -->
   <div id="addItemModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 hidden">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border-t-4 border-amber-500">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border-t-4 border-amber-500 max-h-[92vh] flex flex-col">
       <div class="flex justify-between items-center mb-2.5">
         <h3 class="font-black text-base text-slate-900 flex items-center gap-2">
           <i class="fa-solid fa-wheat-awn text-amber-600"></i>
-          Add New Rice / Wheat Variety
+          Add New Product / Variety
         </h3>
         <button onclick="closeModal('addItemModal')" class="text-slate-400 hover:text-slate-600 p-1">
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
 
-      <div class="space-y-3 text-xs">
+      <div class="space-y-3.5 text-xs overflow-y-auto pr-1 custom-scrollbar flex-grow">
+        
+        <!-- Live Image Preview & Selector -->
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Variety Name:</label>
-          <input type="text" id="newItemName" placeholder="e.g. MP 147 Premium Desi Wheat" class="w-full p-2 border border-slate-300 rounded-xl font-bold">
+          <label class="block font-bold text-slate-700 mb-1.5 uppercase tracking-wide">Product Image / Photo:</label>
+          <div class="flex items-center gap-3 bg-slate-50 p-2.5 rounded-2xl border border-slate-200">
+            <div class="w-20 h-20 rounded-2xl bg-slate-900 border border-slate-300 overflow-hidden flex-shrink-0 flex items-center justify-center shadow-inner">
+              <img id="newItemImagePreview" src="/images/basmati_rice.jpg" alt="Preview" class="w-full h-full object-cover">
+            </div>
+            
+            <div class="flex-grow space-y-1.5">
+              <input type="file" id="newItemFileInput" accept="image/*" onchange="handleImageFileSelect(event)" class="hidden">
+              <button type="button" onclick="document.getElementById('newItemFileInput').click()" class="w-full py-1.5 px-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-sm transition">
+                <i class="fa-solid fa-camera text-amber-400"></i>
+                <span>Upload Photo from Device</span>
+              </button>
+              
+              <div class="text-[10px] text-slate-500 font-medium">Or choose quick grain preset:</div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" onclick="setPresetImage('/images/basmati_rice.jpg')" class="px-2 py-0.5 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-lg text-[10px] font-bold">🌾 Basmati</button>
+                <button type="button" onclick="setPresetImage('/images/golden_sella.jpg')" class="px-2 py-0.5 bg-yellow-100 hover:bg-yellow-200 text-yellow-900 rounded-lg text-[10px] font-bold">🟡 Sella</button>
+                <button type="button" onclick="setPresetImage('/images/sona_masoori.jpg')" class="px-2 py-0.5 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-lg text-[10px] font-bold">🍚 Sona Masoori</button>
+                <button type="button" onclick="setPresetImage('/images/golden_wheat.jpg')" class="px-2 py-0.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-900 rounded-lg text-[10px] font-bold">🌱 Wheat</button>
+              </div>
+            </div>
+          </div>
+          <input type="hidden" id="newItemImageData" value="/images/basmati_rice.jpg">
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Variety / Product Name:</label>
+          <input type="text" id="newItemName" placeholder="e.g. MP 147 Premium Desi Wheat" class="w-full p-2.5 border border-slate-300 rounded-xl font-bold">
         </div>
 
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="block font-bold text-slate-700 mb-1">Category:</label>
-            <select id="newItemCategory" class="w-full p-2 border border-slate-300 rounded-xl font-semibold">
+            <select id="newItemCategory" onchange="onNewItemCategoryChange()" class="w-full p-2 border border-slate-300 rounded-xl font-semibold">
               <option value="rice">Rice (चावल)</option>
               <option value="wheat">Wheat (गेहूं)</option>
+              <option value="pulses">Pulses / Dal (दाल)</option>
+              <option value="other">Other Grain (अनाज)</option>
             </select>
           </div>
           <div>
@@ -955,14 +1004,20 @@
           </div>
         </div>
 
-        <div class="flex gap-2 pt-2">
-          <button onclick="submitNewItem()" class="flex-1 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black rounded-xl shadow transition">
-            Save to Inventory
-          </button>
-          <button onclick="closeModal('addItemModal')" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition">
-            Cancel
-          </button>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Lot Notes / Description:</label>
+          <input type="text" id="newItemNotes" placeholder="Premium aroma, Biryani quality, stone ground..." class="w-full p-2 border border-slate-300 rounded-xl">
         </div>
+
+      </div>
+
+      <div class="flex gap-2 pt-3 border-t border-slate-100">
+        <button onclick="submitNewItem()" class="flex-1 py-3 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black rounded-xl shadow transition text-xs sm:text-sm">
+          Save Product to Catalog
+        </button>
+        <button onclick="closeModal('addItemModal')" class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition text-xs">
+          Cancel
+        </button>
       </div>
     </div>
   </div>

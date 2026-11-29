@@ -439,8 +439,26 @@ function renderCart() {
     listEl.innerHTML = '';
   } else {
     emptyEl.classList.add('hidden');
-    listEl.innerHTML = cart.map((item, idx) => `
-      <div class="bg-slate-50 p-2.5 rounded-2xl border border-slate-200 text-xs flex flex-col space-y-1.5 shadow-sm">
+    listEl.innerHTML = cart.map((item, idx) => {
+      const stockItem = appData.items.find(i => i.id === item.itemId);
+      let availableStock = 0;
+      let balanceAfterSale = 0;
+      let unitLabel = item.sellType === 'bag' ? 'Bags' : 'Kg';
+
+      if (stockItem) {
+        if (item.sellType === 'bag') {
+          availableStock = stockItem.bagsStock;
+          balanceAfterSale = availableStock - item.qty;
+        } else {
+          availableStock = stockItem.looseStockKg;
+          balanceAfterSale = Math.round((availableStock - item.qty) * 10) / 10;
+        }
+      }
+
+      const isExceeded = balanceAfterSale < 0;
+
+      return `
+      <div class="bg-slate-50 p-2.5 rounded-2xl border ${isExceeded ? 'border-rose-300 bg-rose-50/20' : 'border-slate-200'} text-xs flex flex-col space-y-1.5 shadow-sm">
         <div class="flex justify-between items-start">
           <div>
             <div class="font-extrabold text-slate-900">${item.name}</div>
@@ -473,8 +491,17 @@ function renderCart() {
             ₹${item.total.toLocaleString()}
           </div>
         </div>
+
+        <!-- Balance Quantity After Sale (Live on same page) -->
+        <div class="flex items-center justify-between text-[10px] bg-white px-2 py-1 rounded-xl border border-slate-200 mt-1 shadow-inner">
+          <span class="text-slate-500 font-medium">Available: <strong class="text-slate-800 font-bold">${availableStock} ${unitLabel}</strong></span>
+          <span class="${balanceAfterSale >= 0 ? 'text-emerald-700 font-black' : 'text-rose-600 font-black'}">
+            Balance After Sale: <strong>${balanceAfterSale} ${unitLabel} left</strong> ${isExceeded ? '⚠️' : ''}
+          </span>
+        </div>
       </div>
-    `).join('');
+      `;
+    }).join('');
   }
 
   calculateBillTotal();
@@ -544,6 +571,20 @@ function calculateBillDue() {
     dueBox.classList.add('hidden');
     dueBox.classList.remove('flex');
   }
+
+  // Update Customer Account Post-Sale Balance in real time
+  const select = document.getElementById('cartCustomerSelect');
+  const custId = select ? parseInt(select.value) : null;
+  const customer = custId ? appData.customers.find(c => c.id === custId) : null;
+  const postSaleEl = document.getElementById('custPostSaleDueText');
+
+  if (customer && customer.id !== 5) {
+    const currentBalance = customer.currentBalance || 0;
+    const postSaleBalance = currentBalance + due;
+    if (postSaleEl) {
+      postSaleEl.innerText = `₹${postSaleBalance.toLocaleString('en-IN')}`;
+    }
+  }
 }
 
 function setPaymentMode(mode) {
@@ -609,11 +650,16 @@ function onCustomerChange() {
     bar.classList.remove('hidden');
     bar.classList.add('flex');
     document.getElementById('custPhoneText').innerText = customer.phone;
-    document.getElementById('custDueText').innerText = `₹${customer.currentBalance.toLocaleString('en-IN')}`;
+    if (document.getElementById('custLimitText')) {
+      document.getElementById('custLimitText').innerText = `₹${(customer.creditLimit || 0).toLocaleString('en-IN')}`;
+    }
+    document.getElementById('custDueText').innerText = `₹${(customer.currentBalance || 0).toLocaleString('en-IN')}`;
   } else {
     bar.classList.add('hidden');
     bar.classList.remove('flex');
   }
+
+  calculateBillDue();
 }
 
 async function submitBill() {
@@ -1150,8 +1196,50 @@ async function submitNewCustomer() {
 }
 
 // ----------------------------------------------------
-// ADD NEW VARIETY
+// ADD NEW PRODUCT / VARIETY (WITH IMAGE UPLOAD)
 // ----------------------------------------------------
+function handleImageFileSelect(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  if (file.size > 15 * 1024 * 1024) {
+    alert("Image size exceeds 15MB limit. Please select a smaller photo.");
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const base64Data = e.target.result;
+    const previewEl = document.getElementById('newItemImagePreview');
+    const dataInput = document.getElementById('newItemImageData');
+    if (previewEl) previewEl.src = base64Data;
+    if (dataInput) dataInput.value = base64Data;
+  };
+  reader.readAsDataURL(file);
+}
+
+function setPresetImage(path) {
+  const previewEl = document.getElementById('newItemImagePreview');
+  const dataInput = document.getElementById('newItemImageData');
+  if (previewEl) previewEl.src = path;
+  if (dataInput) dataInput.value = path;
+}
+
+function onNewItemCategoryChange() {
+  const category = document.getElementById('newItemCategory').value;
+  const dataInput = document.getElementById('newItemImageData');
+  const previewEl = document.getElementById('newItemImagePreview');
+  
+  // If still on default image, switch to the category's natural default
+  if (!dataInput.value.startsWith('data:image/')) {
+    const defaultPath = category === 'rice' 
+      ? '/images/basmati_rice.jpg'
+      : (category === 'wheat' ? '/images/golden_wheat.jpg' : '/images/sona_masoori.jpg');
+    dataInput.value = defaultPath;
+    if (previewEl) previewEl.src = defaultPath;
+  }
+}
+
 async function submitNewItem() {
   const name = document.getElementById('newItemName').value;
   const category = document.getElementById('newItemCategory').value;
@@ -1160,9 +1248,11 @@ async function submitNewItem() {
   const looseStockKg = document.getElementById('newItemLoose').value;
   const wholesaleRatePerBag = document.getElementById('newItemWholesaleBag').value;
   const retailRatePerKg = document.getElementById('newItemRetailKg').value;
+  const image = document.getElementById('newItemImageData')?.value || '/images/basmati_rice.jpg';
+  const notes = document.getElementById('newItemNotes')?.value || '';
 
   if (!name.trim()) {
-    alert("Please enter variety name");
+    alert("Please enter variety / product name");
     return;
   }
 
@@ -1173,21 +1263,29 @@ async function submitNewItem() {
       body: JSON.stringify({
         name,
         category,
+        image,
         packingKg,
         bagsStock,
         looseStockKg,
         wholesaleRatePerBag,
-        retailRatePerKg
+        retailRatePerKg,
+        notes
       })
     });
     const data = await res.json();
     if (!res.ok) {
-      alert("Error adding item");
+      alert("Error adding item: " + (data.error || "Failed"));
       return;
     }
 
     closeModal('addItemModal');
-    alert(`Variety '${name}' successfully added to inventory!`);
+    // Reset modal fields
+    document.getElementById('newItemName').value = '';
+    document.getElementById('newItemNotes').value = '';
+    document.getElementById('newItemImageData').value = '/images/basmati_rice.jpg';
+    document.getElementById('newItemImagePreview').src = '/images/basmati_rice.jpg';
+
+    alert(`Product '${name}' with image added successfully!`);
     await fetchData();
   } catch (err) {
     alert("Error: " + err.message);

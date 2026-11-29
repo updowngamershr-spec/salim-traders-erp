@@ -8,7 +8,8 @@ const PORT = process.env.PORT || 3000;
 const DATA_FILE = path.join(__dirname, 'data.json');
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 function initData() {
@@ -466,11 +467,30 @@ app.post('/api/inventory/wastage', (req, res) => {
 // Add / Edit Item
 app.post('/api/inventory/item', (req, res) => {
   const data = readData();
-  const { id, name, category, image, packingKg, bagsStock, looseStockKg, wholesaleRatePerBag, wholesaleRatePerKg, retailRatePerKg, minAlertBags, notes } = req.body;
+  let { id, name, varietyCode, category, image, packingKg, bagsStock, looseStockKg, wholesaleRatePerBag, wholesaleRatePerKg, retailRatePerKg, minAlertBags, notes } = req.body;
 
   const defaultImg = category === 'rice' 
-    ? "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=600&q=80"
-    : "https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=600&q=80";
+    ? "/images/basmati_rice.jpg"
+    : "/images/golden_wheat.jpg";
+
+  // Handle uploaded base64 image data if present
+  if (image && image.startsWith('data:image/')) {
+    try {
+      const matches = image.match(/^data:image\/([a-zA-Z0-9+]+);base64,(.+)$/);
+      if (matches) {
+        const ext = matches[1].replace('jpeg', 'jpg');
+        const buffer = Buffer.from(matches[2], 'base64');
+        const fileName = `product_${Date.now()}.${ext}`;
+        const filePath = path.join(__dirname, 'public', 'images', fileName);
+        fs.writeFileSync(filePath, buffer);
+        image = `/images/${fileName}`;
+      }
+    } catch (e) {
+      console.error('Failed to save uploaded image file:', e);
+    }
+  }
+
+  const finalVarietyCode = varietyCode || (category === 'rice' ? `RICE-${Date.now().toString().slice(-4)}` : `WHEAT-${Date.now().toString().slice(-4)}`);
 
   if (id) {
     const idx = data.items.findIndex(i => i.id === parseInt(id));
@@ -478,6 +498,7 @@ app.post('/api/inventory/item', (req, res) => {
       data.items[idx] = {
         ...data.items[idx],
         name,
+        varietyCode: finalVarietyCode,
         category,
         image: image || data.items[idx].image || defaultImg,
         packingKg: parseInt(packingKg) || 50,
@@ -497,6 +518,7 @@ app.post('/api/inventory/item', (req, res) => {
   const newItem = {
     id: Date.now(),
     name,
+    varietyCode: finalVarietyCode,
     category: category || "rice",
     image: image || defaultImg,
     packingKg: parseInt(packingKg) || 50,
