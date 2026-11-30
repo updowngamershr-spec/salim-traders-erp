@@ -749,13 +749,21 @@ async function submitBill() {
 function showReceiptModal(sale) {
   const container = document.getElementById('printReceiptArea');
   const isUdhar = sale.dueAmount > 0;
+  const storeInfo = appData.storeInfo || {};
+  const upiId = storeInfo.upiId || "9876543210@paytm";
+  const upiName = storeInfo.upiName || storeInfo.name || "Salim Traders";
+  
+  // Calculate collection amount (if remaining due, show due, else net total)
+  const amountToCollect = sale.dueAmount > 0 ? sale.dueAmount : sale.netTotal;
+  const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(upiName)}&am=${amountToCollect}&cu=INR&tn=${encodeURIComponent('Bill ' + sale.billNo)}`;
+  const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=2&data=${encodeURIComponent(upiUri)}`;
 
   container.innerHTML = `
     <div class="text-center border-b border-dashed border-slate-400 pb-2.5 mb-2.5">
       <img src="/logo.jpg" alt="Salim Logo" class="w-12 h-12 mx-auto rounded-full object-contain mb-1 shadow-sm">
-      <div class="font-black text-sm tracking-wide text-slate-900">SALIM TRADERS</div>
-      <div class="text-[10px] font-semibold text-slate-600">Grain Market, GT Road • Ph: +91 98765 43210</div>
-      <div class="text-[10px] text-slate-500">GSTIN: 07AAAAA0000A1Z5</div>
+      <div class="font-black text-sm tracking-wide text-slate-900">${storeInfo.name || 'SALIM TRADERS'}</div>
+      <div class="text-[10px] font-semibold text-slate-600">${storeInfo.address || 'Grain Market, GT Road'} • Ph: ${storeInfo.phone || '+91 98765 43210'}</div>
+      <div class="text-[10px] text-slate-500">GSTIN: ${storeInfo.gstin || '07AAAAA0000A1Z5'}</div>
     </div>
 
     <div class="flex justify-between text-[11px] border-b border-dashed border-slate-300 pb-1 mb-1 font-semibold">
@@ -820,7 +828,29 @@ function showReceiptModal(sale) {
       ` : ''}
     </div>
 
-    <div class="text-center border-t border-dashed border-slate-400 pt-2 mt-3 text-[10px] text-slate-500">
+    <!-- Dynamic UPI Scan & Pay QR Section -->
+    <div class="my-3 py-2.5 px-2 border-y-2 border-dashed border-slate-400 text-center bg-white rounded-2xl shadow-inner">
+      <div class="text-[10px] font-black uppercase text-slate-800 tracking-wider flex items-center justify-center gap-1.5 mb-1.5">
+        <i class="fa-solid fa-qrcode text-amber-600 text-sm"></i>
+        <span>Scan & Pay via any UPI App</span>
+      </div>
+      
+      <div class="p-2 bg-white border border-slate-300 rounded-xl inline-block shadow-sm">
+        <img src="${qrImgUrl}" alt="UPI Payment Scanner" class="w-32 h-32 mx-auto object-contain">
+      </div>
+
+      <div class="mt-1 text-xs font-black text-slate-900">
+        Pay Exact: <span class="text-emerald-700 text-sm">₹${amountToCollect.toLocaleString('en-IN')}</span>
+      </div>
+      <div class="text-[10px] text-slate-600 font-mono mt-0.5">
+        UPI ID: <strong class="text-slate-900">${upiId}</strong>
+      </div>
+      <div class="flex items-center justify-center gap-2 mt-1.5 text-[9px] text-slate-400 font-bold uppercase tracking-wider">
+        <span>GPay</span> • <span>PhonePe</span> • <span>Paytm</span> • <span>BHIM</span>
+      </div>
+    </div>
+
+    <div class="text-center border-t border-dashed border-slate-400 pt-2 text-[10px] text-slate-500">
       Thank You! Visit Again • Return within 24 Hours
     </div>
   `;
@@ -831,6 +861,11 @@ function showReceiptModal(sale) {
 function shareWhatsAppReceipt() {
   if (!currentReceiptSale) return;
   const s = currentReceiptSale;
+  const storeInfo = appData.storeInfo || {};
+  const upiId = storeInfo.upiId || "9876543210@paytm";
+  const upiName = storeInfo.upiName || storeInfo.name || "Salim Traders";
+  const amountToCollect = s.dueAmount > 0 ? s.dueAmount : s.netTotal;
+  const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(upiName)}&am=${amountToCollect}&cu=INR&tn=${encodeURIComponent('Bill ' + s.billNo)}`;
 
   let msg = `*🌾 SALIM TRADERS - SALES INVOICE 🌾*\n`;
   msg += `Invoice #: ${s.billNo}\n`;
@@ -849,7 +884,13 @@ function shareWhatsAppReceipt() {
   if (s.dueAmount > 0) {
     msg += `*Remaining Credit Due:* ₹${s.dueAmount.toLocaleString()} ⚠️\n`;
   }
-  msg += `\n_Thank you for your business! Salim Traders, Main Mandi, Phone: +91 98765 43210_`;
+  msg += `--------------------------------\n`;
+  msg += `📲 *SCAN & PAY ONLINE VIA UPI:*\n`;
+  msg += `Pay ₹${amountToCollect.toLocaleString('en-IN')} using GPay / PhonePe / Paytm / BHIM:\n`;
+  msg += `UPI ID: *${upiId}* (${upiName})\n`;
+  msg += `Quick Pay Link: ${upiUri}\n`;
+  msg += `--------------------------------\n`;
+  msg += `_Thank you for your business! Salim Traders, Main Mandi, Phone: ${storeInfo.phone || '+91 98765 43210'}_`;
 
   const encoded = encodeURIComponent(msg);
   const phone = s.customerPhone && s.customerPhone.length >= 10 ? '91' + s.customerPhone.replace(/[^0-9]/g, '').slice(-10) : '';
@@ -1425,4 +1466,71 @@ function openModal(id) {
 function closeModal(id) {
   const m = document.getElementById(id);
   if (m) m.classList.add('hidden');
+}
+
+// ----------------------------------------------------
+// STORE INFO & UPI QR SETTINGS
+// ----------------------------------------------------
+function openStoreSettingsModal() {
+  const info = appData.storeInfo || {};
+  document.getElementById('settingStoreName').value = info.name || 'Salim Traders';
+  document.getElementById('settingOwnerName').value = info.owner || 'Salim Bhai';
+  document.getElementById('settingPhone').value = info.phone || '+91 98765 43210';
+  document.getElementById('settingGstin').value = info.gstin || '07AAAAA0000A1Z5';
+  document.getElementById('settingAddress').value = info.address || 'Shop No. 14, New Grain Market, GT Road';
+  document.getElementById('settingUpiId').value = info.upiId || '9876543210@paytm';
+  document.getElementById('settingUpiName').value = info.upiName || 'Salim Traders';
+  
+  updateLiveUpiPreview();
+  openModal('storeSettingsModal');
+}
+
+function updateLiveUpiPreview() {
+  const upiId = document.getElementById('settingUpiId')?.value.trim() || '9876543210@paytm';
+  const upiName = document.getElementById('settingUpiName')?.value.trim() || 'Salim Traders';
+  const previewImg = document.getElementById('previewUpiQrImage');
+  const previewText = document.getElementById('previewUpiIdText');
+  
+  const testUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(upiName)}&cu=INR`;
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=2&data=${encodeURIComponent(testUri)}`;
+  
+  if (previewImg) previewImg.src = qrUrl;
+  if (previewText) previewText.innerText = upiId;
+}
+
+async function saveStoreSettings(e) {
+  if (e) e.preventDefault();
+  
+  const payload = {
+    name: document.getElementById('settingStoreName').value.trim(),
+    owner: document.getElementById('settingOwnerName').value.trim(),
+    phone: document.getElementById('settingPhone').value.trim(),
+    gstin: document.getElementById('settingGstin').value.trim(),
+    address: document.getElementById('settingAddress').value.trim(),
+    upiId: document.getElementById('settingUpiId').value.trim(),
+    upiName: document.getElementById('settingUpiName').value.trim()
+  };
+
+  if (!payload.upiId) {
+    alert("Please enter a valid UPI ID (e.g. 9876543210@paytm or salimtraders@okaxis)");
+    return;
+  }
+
+  try {
+    const res = await fetch('/api/store-info', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    
+    if (res.ok) {
+      alert("✅ Store & UPI QR settings saved successfully!");
+      closeModal('storeSettingsModal');
+      await fetchData();
+    } else {
+      alert("Failed to save settings.");
+    }
+  } catch (err) {
+    alert("Error saving settings: " + err.message);
+  }
 }

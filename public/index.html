@@ -77,7 +77,17 @@
         left: 0;
         top: 0;
         width: 100%;
-        font-size: 13px;
+        max-width: 320px;
+        font-size: 12px;
+        background: white !important;
+        color: black !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+      #printReceiptArea img {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
       }
     }
   </style>
@@ -164,6 +174,11 @@
         <button onclick="switchTab('history')" id="tab-history" class="tab-btn px-4 sm:px-5 py-2 rounded-2xl font-semibold text-xs sm:text-sm flex items-center gap-2 text-slate-300 hover:text-white hover:bg-slate-800 transition-all whitespace-nowrap flex-shrink-0">
           <i class="fa-solid fa-file-invoice"></i>
           <span>Invoices</span>
+        </button>
+
+        <button onclick="openStoreSettingsModal()" class="px-4 sm:px-5 py-2 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-2 bg-slate-800 text-amber-300 hover:bg-slate-700 hover:text-white border border-amber-500/30 transition-all whitespace-nowrap flex-shrink-0 shadow-sm">
+          <i class="fa-solid fa-qrcode text-amber-400"></i>
+          <span>UPI QR & Settings</span>
         </button>
 
         <a href="/guide.html" target="_blank" class="px-4 sm:px-5 py-2 rounded-2xl font-extrabold text-xs sm:text-sm flex items-center gap-2 bg-gradient-to-r from-rose-600 to-amber-600 text-white hover:from-rose-700 hover:to-amber-700 transition-all whitespace-nowrap flex-shrink-0 shadow-md">
@@ -1055,6 +1070,93 @@
             Close
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. STORE & UPI QR CODE SETTINGS MODAL -->
+  <div id="storeSettingsModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border-t-4 border-amber-500 max-h-[92vh] flex flex-col">
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="font-black text-base sm:text-lg text-slate-900 flex items-center gap-2">
+          <i class="fa-solid fa-qrcode text-amber-600"></i>
+          Shop Profile & UPI Scan & Pay Settings
+        </h3>
+        <button onclick="closeModal('storeSettingsModal')" class="text-slate-400 hover:text-slate-600 p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="overflow-y-auto pr-1 flex-grow space-y-4 custom-scrollbar text-xs">
+        
+        <!-- Live QR Code Card Preview -->
+        <div class="bg-gradient-to-br from-slate-950 to-slate-900 text-white p-4 rounded-2xl border border-amber-500/30 flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+          <div class="p-2 bg-white rounded-xl shadow-md flex-shrink-0">
+            <img id="previewUpiQrImage" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=upi://pay?pa=9876543210@paytm" alt="UPI QR Preview" class="w-24 h-24 sm:w-28 sm:h-28 object-contain">
+          </div>
+          <div>
+            <div class="text-[10px] font-extrabold uppercase text-amber-400 tracking-wider">Live Scanner Preview</div>
+            <div class="font-extrabold text-sm text-white mt-0.5">Prints directly on Customer Slip!</div>
+            <p class="text-[11px] text-slate-400 mt-1">Customers can scan this from PhonePe, Google Pay, or Paytm and pay instantly.</p>
+            <div class="text-[10px] font-mono text-emerald-400 font-bold mt-1.5 bg-emerald-950/60 px-2 py-0.5 rounded-lg inline-block border border-emerald-500/30">
+              UPI: <span id="previewUpiIdText">9876543210@paytm</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Form Fields -->
+        <form id="storeSettingsForm" onsubmit="saveStoreSettings(event)" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">UPI ID (Scanner VPA) *</label>
+              <input type="text" id="settingUpiId" oninput="updateLiveUpiPreview()" placeholder="e.g. 9876543210@paytm" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold text-xs focus:ring-2 focus:ring-amber-500" required>
+              <span class="text-[10px] text-slate-500 font-medium">PhonePe / GPay / Paytm UPI ID</span>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">UPI Payee / Business Name *</label>
+              <input type="text" id="settingUpiName" oninput="updateLiveUpiPreview()" placeholder="e.g. Salim Traders" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold text-xs focus:ring-2 focus:ring-amber-500" required>
+              <span class="text-[10px] text-slate-500 font-medium">Appears on customer's phone</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Shop / Firm Name</label>
+              <input type="text" id="settingStoreName" placeholder="Salim Traders" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold text-xs focus:ring-2 focus:ring-amber-500" required>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Owner Name</label>
+              <input type="text" id="settingOwnerName" placeholder="Salim Bhai" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold text-xs focus:ring-2 focus:ring-amber-500">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Contact Phone</label>
+              <input type="text" id="settingPhone" placeholder="+91 98765 43210" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold text-xs focus:ring-2 focus:ring-amber-500">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">GSTIN Number</label>
+              <input type="text" id="settingGstin" placeholder="07AAAAA0000A1Z5" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold text-xs focus:ring-2 focus:ring-amber-500">
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Mandi / Shop Address</label>
+            <input type="text" id="settingAddress" placeholder="Shop No. 14, New Grain Market, GT Road" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold text-xs focus:ring-2 focus:ring-amber-500">
+          </div>
+
+          <div class="pt-3 flex gap-2">
+            <button type="submit" class="flex-1 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black rounded-xl text-xs flex items-center justify-center gap-2 shadow transition">
+              <i class="fa-solid fa-floppy-disk"></i>
+              <span>Save & Update QR Scanner</span>
+            </button>
+            <button type="button" onclick="closeModal('storeSettingsModal')" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition">
+              Cancel
+            </button>
+          </div>
+        </form>
+
       </div>
     </div>
   </div>

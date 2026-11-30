@@ -5,7 +5,9 @@
     "address": "Shop No. 14, New Grain Market, GT Road",
     "phone": "+91 98765 43210",
     "gstin": "07AAAAA0000A1Z5",
-    "owner": "Salim Bhai"
+    "owner": "Salim Bhai",
+    "upiId": "9876543210@paytm",
+    "upiName": "Salim Traders"
   },
   "items": [
     {
