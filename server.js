@@ -568,7 +568,7 @@ app.post('/api/sales', (req, res) => {
           error: `Only ${stockItem.looseStockKg} Kg loose stock left for ${stockItem.name}. Please click 'Unpack Bag' to open a new 50Kg bag first!`
         });
       }
-      stockItem.looseStockKg -= kgReq;
+      stockItem.looseStockKg = Math.round((stockItem.looseStockKg - kgReq) * 1000) / 1000;
     }
   }
 

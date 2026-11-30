@@ -358,7 +358,7 @@ function addToCart(itemId, sellType) {
       });
     }
   } else {
-    let addQty = scaleWeight > 0 ? scaleWeight : 5;
+    let addQty = scaleWeight > 0 ? scaleWeight : 1;
 
     if (item.looseStockKg <= 0) {
       const askUnpack = confirm(`Counter loose stock for ${item.name} is empty (0 Kg). Would you like to unpack a 50Kg bag now?`);
@@ -369,8 +369,8 @@ function addToCart(itemId, sellType) {
     }
 
     if (existingIndex !== -1) {
-      cart[existingIndex].qty += addQty;
-      cart[existingIndex].total = Math.round(cart[existingIndex].qty * cart[existingIndex].rate);
+      cart[existingIndex].qty = Math.round((cart[existingIndex].qty + addQty) * 1000) / 1000;
+      cart[existingIndex].total = Math.round(cart[existingIndex].qty * cart[existingIndex].rate * 100) / 100;
     } else {
       cart.push({
         itemId: item.id,
@@ -380,7 +380,7 @@ function addToCart(itemId, sellType) {
         qty: addQty,
         unit: 'Kg',
         rate: item.retailRatePerKg,
-        total: Math.round(addQty * item.retailRatePerKg)
+        total: Math.round(addQty * item.retailRatePerKg * 100) / 100
       });
     }
   }
@@ -392,8 +392,8 @@ function addToCart(itemId, sellType) {
 function updateCartItemQty(index, newQty) {
   const qty = parseFloat(newQty);
   if (isNaN(qty) || qty <= 0) return;
-  cart[index].qty = qty;
-  cart[index].total = Math.round(qty * cart[index].rate);
+  cart[index].qty = Math.round(qty * 1000) / 1000;
+  cart[index].total = Math.round(cart[index].qty * cart[index].rate * 100) / 100;
   renderCart();
   updateMobileStickyCart();
 }
@@ -402,18 +402,18 @@ function updateCartItemRate(index, newRate) {
   const rate = parseFloat(newRate);
   if (isNaN(rate) || rate < 0) return;
   cart[index].rate = rate;
-  cart[index].total = Math.round(cart[index].qty * rate);
+  cart[index].total = Math.round(cart[index].qty * rate * 100) / 100;
   renderCart();
   updateMobileStickyCart();
 }
 
 function setScaleWeightToCart(index) {
   if (scaleWeight <= 0) {
-    alert("Digital scale is at 0.000 Kg! Place grain on scale first.");
+    alert("Digital scale is at 0.000 Kg! Place grain on scale or click a preset (e.g. 250 gm, 500 gm, 1 Kg) first.");
     return;
   }
-  cart[index].qty = scaleWeight;
-  cart[index].total = Math.round(scaleWeight * cart[index].rate);
+  cart[index].qty = Math.round(scaleWeight * 1000) / 1000;
+  cart[index].total = Math.round(cart[index].qty * cart[index].rate * 100) / 100;
   renderCart();
   updateMobileStickyCart();
 }
@@ -451,7 +451,7 @@ function renderCart() {
           balanceAfterSale = availableStock - item.qty;
         } else {
           availableStock = stockItem.looseStockKg;
-          balanceAfterSale = Math.round((availableStock - item.qty) * 10) / 10;
+          balanceAfterSale = Math.round((availableStock - item.qty) * 1000) / 1000;
         }
       }
 
@@ -473,7 +473,7 @@ function renderCart() {
 
         <div class="grid grid-cols-12 gap-1.5 items-center">
           <div class="col-span-5 flex items-center gap-1">
-            <input type="number" step="${item.sellType === 'bag' ? '1' : '0.1'}" min="0.1" value="${item.qty}" onchange="updateCartItemQty(${idx}, this.value)" class="w-16 px-1.5 py-1 border border-slate-300 rounded-xl font-bold text-center text-xs">
+            <input type="number" step="${item.sellType === 'bag' ? '1' : '0.05'}" min="${item.sellType === 'bag' ? '1' : '0.05'}" value="${item.qty}" onchange="updateCartItemQty(${idx}, this.value)" class="w-16 px-1.5 py-1 border border-slate-300 rounded-xl font-bold text-center text-xs">
             <span class="text-[11px] text-slate-500 font-semibold">${item.sellType === 'bag' ? 'Bag' : 'Kg'}</span>
             ${item.sellType === 'loose' ? `
               <button onclick="setScaleWeightToCart(${idx})" title="Take weight from electronic scale" class="p-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-xl text-xs font-bold">
@@ -491,6 +491,18 @@ function renderCart() {
             ₹${item.total.toLocaleString()}
           </div>
         </div>
+
+        <!-- Quick Fractional Pills for Loose Items -->
+        ${item.sellType === 'loose' ? `
+          <div class="flex items-center gap-1 flex-wrap pt-0.5">
+            <span class="text-[10px] text-slate-400 font-bold">Quick:</span>
+            <button onclick="updateCartItemQty(${idx}, 0.25)" class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${item.qty === 0.25 ? 'bg-amber-500 text-slate-950' : 'bg-slate-200/80 hover:bg-slate-300 text-slate-700'}">250g</button>
+            <button onclick="updateCartItemQty(${idx}, 0.5)" class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${item.qty === 0.5 ? 'bg-amber-500 text-slate-950' : 'bg-slate-200/80 hover:bg-slate-300 text-slate-700'}">500g</button>
+            <button onclick="updateCartItemQty(${idx}, 1.0)" class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${item.qty === 1.0 ? 'bg-amber-500 text-slate-950' : 'bg-slate-200/80 hover:bg-slate-300 text-slate-700'}">1 Kg</button>
+            <button onclick="updateCartItemQty(${idx}, 2.0)" class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${item.qty === 2.0 ? 'bg-amber-500 text-slate-950' : 'bg-slate-200/80 hover:bg-slate-300 text-slate-700'}">2 Kg</button>
+            <button onclick="updateCartItemQty(${idx}, 5.0)" class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${item.qty === 5.0 ? 'bg-amber-500 text-slate-950' : 'bg-slate-200/80 hover:bg-slate-300 text-slate-700'}">5 Kg</button>
+          </div>
+        ` : ''}
 
         <!-- Balance Quantity After Sale (Live on same page) -->
         <div class="flex items-center justify-between text-[10px] bg-white px-2 py-1 rounded-xl border border-slate-200 mt-1 shadow-inner">
@@ -765,14 +777,19 @@ function showReceiptModal(sale) {
         </tr>
       </thead>
       <tbody>
-        ${sale.items.map(it => `
+        ${sale.items.map(it => {
+          const qtyText = it.sellType === 'bag' 
+            ? `${it.qty} Bag` 
+            : (it.qty < 1 ? `${Math.round(it.qty * 1000)} gm` : `${it.qty} Kg`);
+          return `
           <tr>
             <td class="py-1 font-medium">${it.name}</td>
-            <td class="text-center font-bold">${it.qty} ${it.sellType === 'bag' ? 'Bag' : 'Kg'}</td>
+            <td class="text-center font-bold">${qtyText}</td>
             <td class="text-right">₹${it.rate}</td>
             <td class="text-right font-black">₹${it.total.toLocaleString()}</td>
           </tr>
-        `).join('')}
+          `;
+        }).join('')}
       </tbody>
     </table>
 
@@ -821,7 +838,10 @@ function shareWhatsAppReceipt() {
   msg += `Customer: ${s.customerName}\n`;
   msg += `--------------------------------\n`;
   s.items.forEach(it => {
-    msg += `• ${it.name} - ${it.qty} ${it.sellType === 'bag' ? 'Bag' : 'Kg'} @ ₹${it.rate} = ₹${it.total.toLocaleString()}\n`;
+    const qtyText = it.sellType === 'bag' 
+      ? `${it.qty} Bag` 
+      : (it.qty < 1 ? `${Math.round(it.qty * 1000)} gm` : `${it.qty} Kg`);
+    msg += `• ${it.name} - ${qtyText} @ ₹${it.rate} = ₹${it.total.toLocaleString()}\n`;
   });
   msg += `--------------------------------\n`;
   msg += `*Net Total:* ₹${s.netTotal.toLocaleString()}\n`;
